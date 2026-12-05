@@ -180,6 +180,7 @@ from .rpc_schema import (
     TagWriteParams,
     TagWriteResult,
     TrackDetail,
+    TrackIdList,
     TrackIdParams,
     TrackIdsParams,
     TrackUpdateParams,
@@ -331,6 +332,11 @@ def build_dispatcher(ctx: EngineContext) -> Dispatcher:
     def library_list(params: Params) -> LibraryPage:
         query = parse_params(LibraryQuery, params)
         return invalid_on_value_error(lambda: ctx.library().list(query))
+
+    @d.method("library.ids")
+    def library_ids(params: Params) -> TrackIdList:
+        query = parse_params(LibraryQuery, params)
+        return invalid_on_value_error(lambda: ctx.library().ids(query))
 
     @d.method("library.get")
     def library_get(params: Params) -> TrackDetail:

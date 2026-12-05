@@ -1657,6 +1657,12 @@ export interface TagWriteResult {
   unchanged?: number;
   written?: number;
 }
+/**
+ * The ids of every track a library query lists, unpaged ("Select all").
+ */
+export interface TrackIdList {
+  ids: number[];
+}
 export interface TrackIdParams {
   trackId: number;
 }
@@ -1740,6 +1746,7 @@ export interface RpcMethods {
   "library.addPaths": { params: AddPathsParams; result: JobStarted };
   "library.genres": { params: null; result: GenreList };
   "library.get": { params: TrackIdParams; result: TrackDetail };
+  "library.ids": { params: LibraryQuery; result: TrackIdList };
   "library.list": { params: LibraryQuery; result: LibraryPage };
   "library.remove": { params: TrackIdsParams; result: RemoveResult };
   "library.stats": { params: null; result: LibraryStats };

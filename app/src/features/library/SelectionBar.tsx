@@ -13,6 +13,7 @@ import {
   Pencil,
   RotateCcw,
   Tags,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
@@ -29,6 +30,7 @@ import { requestSeparation, useStemsStatus } from "../stems/api";
 import { useStemsStore } from "../stems/stemsStore";
 import { useToastStore } from "../toast/toastStore";
 import { reanalyze } from "./api";
+import { useRemoveFromLibrary } from "./removeFromLibraryStore";
 import { useLibraryStore } from "./store";
 
 const BUTTON =
@@ -217,6 +219,13 @@ export function SelectionBar({
                 t("playlists.removeFrom"),
                 onRemoveFromPlaylist,
               )}
+            {/* Last and apart: the only action that makes Tonalia forget tracks. */}
+            <div role="separator" className="my-1 h-px bg-border" />
+            {item(
+              <Trash2 size={14} strokeWidth={1.5} className="text-danger" />,
+              t("library.remove.action"),
+              () => useRemoveFromLibrary.getState().open(selected),
+            )}
           </div>
         </Popover>
       )}

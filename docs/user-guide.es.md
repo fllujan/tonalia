@@ -73,9 +73,10 @@ El **informe** de debajo da el porcentaje de cues correctos y los fallos por tip
 - **Buscar:** el campo de arriba (⌘F en Mac, Ctrl+F en Windows) busca en título, artista y álbum mientras escribes.
 - **Ordenar:** haz clic en la cabecera de una columna. Otro clic invierte el orden.
 - **Densidad:** cambia entre filas cómodas y compactas.
-- **Selección:** clic, Mayús+clic para un rango, ⌘/Ctrl+clic para sueltos. Con el teclado: flechas, Mayús+flechas, Inicio/Fin y Re Pág/Av Pág.
+- **Selección:** clic, Mayús+clic para un rango, ⌘/Ctrl+clic para sueltos. Con el teclado: flechas, Mayús+flechas, Inicio/Fin y Re Pág/Av Pág. **⌘A** (Ctrl+A en Windows) selecciona todos los temas de la lista, con la búsqueda y los filtros que tengas puestos.
 - **Abrir un tema:** doble clic o Intro.
-- **Menú contextual** (clic derecho): reproducir, abrir el detalle, cargar en un deck, añadir a playlist, reanalizar, editar info, mostrarlo en Finder o el Explorador, y quitarlo de la biblioteca. Quitar un tema **no borra el archivo**.
+- **Barra de selección:** al seleccionar temas aparece una barra flotante con Tags…, Reanalizar, Añadir a playlist, Crear set y «Más acciones» (editar info, abrir en Pro, stems, marcar como tocado, quitar de la playlist y **quitar de la biblioteca**).
+- **Quitar de la biblioteca:** en «Más acciones» o con la tecla **Supr** (⌫ en Mac). Tonalia pide confirmación y **no borra los archivos**: siguen en tu disco y puedes volver a añadirlos. Sí olvida lo que sabía de esos temas (análisis, cues editados, favoritos, historial y su sitio en las playlists). Para vaciar una lista entera: ⌘A y Supr. Dentro de una playlist, Supr la quita solo de esa playlist.
 
 ### Notación de la tonalidad
 

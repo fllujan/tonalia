@@ -43,6 +43,7 @@ from .rpc_schema import (
     LibraryStats,
     TrackDetail,
     TrackFilter,
+    TrackIdList,
     TrackSummary,
     TrackUpdateParams,
 )
@@ -174,6 +175,17 @@ def file_hash(path: Path) -> str:
             f.seek(max(HASH_CHUNK, size - HASH_CHUNK))
             h.update(f.read(HASH_CHUNK))
     return h.hexdigest()
+
+
+def _order_by(query: LibraryQuery, position: bool) -> str:
+    """ORDER BY of a listed query; ``position`` only where the list has one of its own."""
+    direction = "DESC" if query.descending else "ASC"
+    sort = query.sort
+    if sort == "position" and not position:
+        sort = "added_at"
+    columns = ("pt.position",) if sort == "position" else _SORT_SQL[sort]
+    order = ", ".join(f"{col} {direction} NULLS LAST" for col in columns)
+    return f"{order}, t.id {direction}"
 
 
 class Library:
@@ -309,7 +321,9 @@ class Library:
 
     # ---- queries ----
 
-    def list(self, query: LibraryQuery) -> LibraryPage:
+    def _matching(self, query: LibraryQuery) -> tuple[str, str, list[Any], bool]:
+        """FROM, WHERE and arguments of the tracks a query lists, and whether the list has a
+        position of its own (a regular playlist or a play session)."""
         where: list[str] = []
         args: list[Any] = []
         source = _FROM
@@ -370,20 +384,23 @@ class Library:
             args.insert(0, query.session_id)
             position = True
         clause = f"WHERE {' AND '.join(where)}" if where else ""
+        return source, clause, args, position
+
+    def ids(self, query: LibraryQuery) -> TrackIdList:
+        """Every track the query lists, without paging ("Select all" in the table)."""
+        source, clause, args, position = self._matching(query)
+        order = _order_by(query, position)
+        rows = self.conn.execute(f"SELECT t.id {source} {clause} ORDER BY {order}", args).fetchall()
+        return TrackIdList(ids=[r[0] for r in rows])
+
+    def list(self, query: LibraryQuery) -> LibraryPage:
+        source, clause, args, position = self._matching(query)
         total = self.conn.execute(
             f"SELECT count(*) {source} {clause}",
             args,
         ).fetchone()[0]
-        direction = "DESC" if query.descending else "ASC"
-        sort = query.sort
-        if sort == "position" and not position:
-            sort = "added_at"
-        columns = ("pt.position",) if sort == "position" else _SORT_SQL[sort]
-        order = ", ".join(f"{col} {direction} NULLS LAST" for col in columns)
-        sql = (
-            f"SELECT {_SUMMARY_COLUMNS} {source} {clause} "
-            f"ORDER BY {order}, t.id {direction} LIMIT ? OFFSET ?"
-        )
+        order = _order_by(query, position)
+        sql = f"SELECT {_SUMMARY_COLUMNS} {source} {clause} ORDER BY {order} LIMIT ? OFFSET ?"
         rows = self.conn.execute(sql, [*args, query.limit, query.offset]).fetchall()
         return LibraryPage(total=total, items=[TrackSummary.model_validate(_row(r)) for r in rows])
 

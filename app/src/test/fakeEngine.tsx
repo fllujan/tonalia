@@ -329,6 +329,18 @@ export async function invoke(cmd: string, args: { method: string; params: unknow
       return { protocol: 1, python: "3.11.9", version: "0.1.0" };
     case "library.list":
       return list((args.params ?? {}) as LibraryQuery);
+    case "library.ids":
+      return {
+        ids: list({ ...(args.params as LibraryQuery), offset: 0, limit: 1_000_000 }).items.map(
+          (t) => t.id,
+        ),
+      };
+    case "library.remove": {
+      const gone = new Set((args.params as { trackIds: number[] }).trackIds);
+      const before = engine.tracks.length;
+      engine.tracks = engine.tracks.filter((t) => !gone.has(t.id));
+      return { removed: before - engine.tracks.length };
+    }
     case "library.addPaths":
       return { jobId: `job-${engine.nextJobId++}` };
     case "job.cancel":

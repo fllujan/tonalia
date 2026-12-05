@@ -177,6 +177,17 @@ def test_remove_keeps_files(lib: Library, music: Path) -> None:
     assert (music / "Midnight Bloom.flac").exists()
 
 
+def test_ids_match_the_listed_query(lib: Library, music: Path) -> None:
+    lib.add_paths([music], ctx())
+    everything = {t.id for t in lib.list(LibraryQuery()).items}
+    assert set(lib.ids(LibraryQuery(limit=1)).ids) == everything  # no paging
+    found = lib.list(LibraryQuery(search="carpeta ñ")).items
+    assert set(lib.ids(LibraryQuery(search="carpeta ñ")).ids) == {t.id for t in found}
+    assert lib.ids(LibraryQuery(search="nothing like this")).ids == []
+    by_title = [t.id for t in lib.list(LibraryQuery(sort="title", descending=False)).items]
+    assert lib.ids(LibraryQuery(sort="title", descending=False)).ids == by_title
+
+
 def test_untitled_tracks_sort_by_file_name(lib: Library, music: Path, master: Path) -> None:
     untitled = music / "Zeta sin etiquetas.flac"
     shutil.copyfile(master, untitled)  # the master has no title tag

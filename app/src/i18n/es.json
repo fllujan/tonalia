@@ -132,7 +132,22 @@
       "waveform": "Forma de onda"
     },
     "analyzingStage": "Analizando · {{stage}} · {{percent}}",
-    "searchShort": "Buscar temas"
+    "searchShort": "Buscar temas",
+    "remove": {
+      "action": "Quitar de la biblioteca…",
+      "title_one": "¿Quitar este tema de la biblioteca?",
+      "title_other": "¿Quitar {{n}} temas de la biblioteca?",
+      "filesStay_one": "El archivo de música no se borra: sigue en tu disco y puedes volver a añadirlo cuando quieras.",
+      "filesStay_other": "Los archivos de música no se borran: siguen en tu disco y puedes volver a añadirlos cuando quieras.",
+      "loses_one": "Tonalia olvida lo que sabía de él: el análisis, los cues que editaste, los favoritos, el historial y su sitio en tus playlists.",
+      "loses_other": "Tonalia olvida lo que sabía de ellos: el análisis, los cues que editaste, los favoritos, el historial y su sitio en tus playlists.",
+      "confirm_one": "Quitar el tema",
+      "confirm_other": "Quitar {{n}} temas",
+      "done_one": "Tema quitado de la biblioteca",
+      "done_other": "{{n}} temas quitados de la biblioteca",
+      "failed": "No se pudieron quitar los temas: {{error}}"
+    },
+    "selectAllFailed": "No se pudo seleccionar todo: {{error}}"
   },
   "import": {
     "scanning": "Buscando archivos de audio…",
@@ -1908,7 +1923,8 @@
     "keys": {
       "home": "Inicio",
       "end": "Fin",
-      "space": "Espacio"
+      "space": "Espacio",
+      "delete": "Supr"
     },
     "actions": {
       "library": "Ir a la biblioteca",
@@ -1952,7 +1968,9 @@
       "reviewMissing": "Falta un cue en el cabezal",
       "reviewPlace": "Fijar el cue en el cabezal (al corregir)",
       "reviewSkip": "Saltar el cue",
-      "reviewUndo": "Deshacer la última respuesta"
+      "reviewUndo": "Deshacer la última respuesta",
+      "selectAll": "Seleccionar todos los temas de la lista",
+      "removeTracks": "Quitar de la playlist o de la biblioteca"
     }
   },
   "updates": {

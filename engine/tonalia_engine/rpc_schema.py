@@ -538,6 +538,12 @@ class RemoveResult(RpcModel):
     removed: int
 
 
+class TrackIdList(RpcModel):
+    """The ids of every track a library query lists, unpaged ("Select all")."""
+
+    ids: list[int]
+
+
 class QualityReviewParams(RpcModel):
     """Mark the quality problems of these tracks as reviewed (or undo that)."""
 
@@ -2136,6 +2142,7 @@ METHODS: dict[str, tuple[type[RpcModel] | None, type[RpcModel]]] = {
     "library.addPaths": (AddPathsParams, JobStarted),
     "library.list": (LibraryQuery, LibraryPage),
     "library.get": (TrackIdParams, TrackDetail),
+    "library.ids": (LibraryQuery, TrackIdList),
     "library.remove": (TrackIdsParams, RemoveResult),
     "library.genres": (None, GenreList),
     "library.stats": (None, LibraryStats),

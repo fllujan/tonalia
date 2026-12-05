@@ -35,6 +35,7 @@ import { ExportView } from "./features/export/ExportView";
 import { HistoryView } from "./features/history/HistoryView";
 import { RenderSetDialog } from "./features/render-set/RenderSetDialog";
 import { MarkPlayedDialog } from "./features/history/MarkPlayedDialog";
+import { RemoveFromLibraryDialog } from "./features/library/RemoveFromLibraryDialog";
 import { ProView } from "./features/decks/ProView";
 import { SettingsView } from "./features/settings/SettingsView";
 import { TagsView } from "./features/tags/TagsView";
@@ -194,6 +195,7 @@ export default function App() {
           <ExportStemsDialog />
           <FavoriteExportDialog />
           <MarkPlayedDialog />
+          <RemoveFromLibraryDialog />
           <RenderSetDialog />
           <ShortcutsDialog />
           {dragging && <DropOverlay />}

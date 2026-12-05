@@ -546,6 +546,57 @@ export function installBrowserPreview(): void {
     return load();
   };
 
+  /** library.list over the sample tracks (library.ids reuses it, unpaged). */
+  const listTracks = (q: LibraryQuery) => {
+    const s = q.search?.toLowerCase();
+    let rows = s
+      ? tracks.filter((t) => `${t.title} ${t.artist} ${t.path}`.toLowerCase().includes(s))
+      : tracks;
+    if (q.qualityIssues != null) {
+      rows = rows.filter((t) => pendingQuality(t).length > 0 === q.qualityIssues);
+    }
+    const filter = q.filter;
+    if (filter) rows = rows.filter((t) => playlists.matches(t, filter));
+    if (q.sessionId != null) {
+      const played = history.sessionTracks(q.sessionId);
+      if (!played)
+        throw { code: -32602, message: "no session", data: { reason: "session_not_found" } };
+      const ids = new Set(rows.map((t) => t.id));
+      const ordered = played.filter((t) => ids.has(t.id));
+      if (q.sort === "position") {
+        const start = q.offset ?? 0;
+        const list = q.descending ? [...ordered].reverse() : ordered;
+        return {
+          total: list.length,
+          items: list.slice(start, start + (q.limit ?? 200)).map(withCues),
+        };
+      }
+      rows = ordered;
+    }
+    const inPlaylist = playlists.select(q, rows);
+    if (inPlaylist?.ordered && q.sort === "position") {
+      const ordered = q.descending ? [...inPlaylist.rows].reverse() : inPlaylist.rows;
+      const start = q.offset ?? 0;
+      return {
+        total: ordered.length,
+        items: ordered.slice(start, start + (q.limit ?? 200)).map(withCues),
+      };
+    }
+    if (inPlaylist) rows = inPlaylist.rows;
+    const sort = q.sort ?? "added_at";
+    const dir = q.descending === false ? 1 : -1;
+    rows = [...rows].sort((a, b) => {
+      const av = sortValue(a, sort);
+      const bv = sortValue(b, sort);
+      return (av < bv ? -1 : av > bv ? 1 : 0) * dir;
+    });
+    const offset = q.offset ?? 0;
+    return {
+      total: rows.length,
+      items: rows.slice(offset, offset + (q.limit ?? 200)).map(withCues),
+    };
+  };
+
   mockWindows("main");
   mockConvertFileSrc("macos");
   mockIPC(
@@ -559,55 +610,19 @@ export function installBrowserPreview(): void {
       switch (method) {
         case "engine.ping":
           return { pong: true };
+        case "library.remove": {
+          const gone = new Set((p as { trackIds: number[] }).trackIds);
+          const before = tracks.length;
+          tracks = tracks.filter((t) => !gone.has(t.id));
+          return { removed: before - tracks.length };
+        }
+        case "library.ids":
         case "library.list": {
-          const q = (p ?? {}) as LibraryQuery;
-          const s = q.search?.toLowerCase();
-          let rows = s
-            ? tracks.filter((t) => `${t.title} ${t.artist} ${t.path}`.toLowerCase().includes(s))
-            : tracks;
-          if (q.qualityIssues != null) {
-            rows = rows.filter((t) => pendingQuality(t).length > 0 === q.qualityIssues);
-          }
-          const filter = q.filter;
-          if (filter) rows = rows.filter((t) => playlists.matches(t, filter));
-          if (q.sessionId != null) {
-            const played = history.sessionTracks(q.sessionId);
-            if (!played)
-              throw { code: -32602, message: "no session", data: { reason: "session_not_found" } };
-            const ids = new Set(rows.map((t) => t.id));
-            const ordered = played.filter((t) => ids.has(t.id));
-            if (q.sort === "position") {
-              const start = q.offset ?? 0;
-              const list = q.descending ? [...ordered].reverse() : ordered;
-              return {
-                total: list.length,
-                items: list.slice(start, start + (q.limit ?? 200)).map(withCues),
-              };
-            }
-            rows = ordered;
-          }
-          const inPlaylist = playlists.select(q, rows);
-          if (inPlaylist?.ordered && q.sort === "position") {
-            const ordered = q.descending ? [...inPlaylist.rows].reverse() : inPlaylist.rows;
-            const start = q.offset ?? 0;
-            return {
-              total: ordered.length,
-              items: ordered.slice(start, start + (q.limit ?? 200)).map(withCues),
-            };
-          }
-          if (inPlaylist) rows = inPlaylist.rows;
-          const sort = q.sort ?? "added_at";
-          const dir = q.descending === false ? 1 : -1;
-          rows = [...rows].sort((a, b) => {
-            const av = sortValue(a, sort);
-            const bv = sortValue(b, sort);
-            return (av < bv ? -1 : av > bv ? 1 : 0) * dir;
-          });
-          const offset = q.offset ?? 0;
-          return {
-            total: rows.length,
-            items: rows.slice(offset, offset + (q.limit ?? 200)).map(withCues),
-          };
+          const q = (
+            method === "library.ids" ? { ...(p as object), offset: 0, limit: 1_000_000 } : (p ?? {})
+          ) as LibraryQuery;
+          const page = listTracks(q);
+          return method === "library.ids" ? { ids: page.items.map((t) => t.id) } : page;
         }
         case "library.addPaths": {
           const jobId = `preview-${Date.now()}`;

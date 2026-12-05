@@ -132,7 +132,22 @@
       "waveform": "Waveform"
     },
     "analyzingStage": "Analyzing · {{stage}} · {{percent}}",
-    "searchShort": "Search tracks"
+    "searchShort": "Search tracks",
+    "remove": {
+      "action": "Remove from library…",
+      "title_one": "Remove this track from the library?",
+      "title_other": "Remove {{n}} tracks from the library?",
+      "filesStay_one": "The music file is not deleted: it stays on your disk and you can add it again whenever you like.",
+      "filesStay_other": "The music files are not deleted: they stay on your disk and you can add them again whenever you like.",
+      "loses_one": "Tonalia forgets what it knew about it: the analysis, the cues you edited, favourites, history and its place in your playlists.",
+      "loses_other": "Tonalia forgets what it knew about them: the analysis, the cues you edited, favourites, history and their place in your playlists.",
+      "confirm_one": "Remove the track",
+      "confirm_other": "Remove {{n}} tracks",
+      "done_one": "Track removed from the library",
+      "done_other": "{{n}} tracks removed from the library",
+      "failed": "Couldn't remove the tracks: {{error}}"
+    },
+    "selectAllFailed": "Couldn't select everything: {{error}}"
   },
   "import": {
     "scanning": "Looking for audio files…",
@@ -1908,7 +1923,8 @@
     "keys": {
       "home": "Home",
       "end": "End",
-      "space": "Space"
+      "space": "Space",
+      "delete": "Delete"
     },
     "actions": {
       "library": "Go to the library",
@@ -1952,7 +1968,9 @@
       "reviewMissing": "A cue is missing at the playhead",
       "reviewPlace": "Set the cue at the playhead (when correcting)",
       "reviewSkip": "Skip the cue",
-      "reviewUndo": "Undo the last answer"
+      "reviewUndo": "Undo the last answer",
+      "selectAll": "Select every track in the list",
+      "removeTracks": "Remove from the playlist or the library"
     }
   },
   "updates": {

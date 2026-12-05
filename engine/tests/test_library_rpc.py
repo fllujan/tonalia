@@ -62,6 +62,9 @@ def test_import_list_get_remove(engine_ctx: EngineContext, tmp_path: Path) -> No
     detail = call(engine_ctx, "library.get", {"trackId": first["id"]})["result"]
     assert detail["fileHash"] and detail["size"] > 0
 
+    ids = call(engine_ctx, "library.ids", {"search": "rain"})["result"]
+    assert ids == {"ids": [first["id"]]}
+
     removed = call(engine_ctx, "library.remove", {"trackIds": [first["id"]]})["result"]
     assert removed == {"removed": 1}
     assert (folder / "Cobalt Rain.flac").exists()

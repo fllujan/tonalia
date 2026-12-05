@@ -37,7 +37,14 @@ import {
 import { displayKey } from "../../lib/keys";
 import type { TrackSummary } from "../../lib/rpc.types";
 import { type AppSettings, useSettings } from "../settings/api";
-import { isNonEmpty, type ListParams, reanalyze, useLibraryRows, useUpdateTrack } from "./api";
+import {
+  fetchAllIds,
+  isNonEmpty,
+  type ListParams,
+  reanalyze,
+  useLibraryRows,
+  useUpdateTrack,
+} from "./api";
 import { useToastStore } from "../toast/toastStore";
 import { ROW_HEIGHT, type SortColumn, useLibraryStore } from "./store";
 import { stageProgress, useAnalysisStore } from "./analysisStore";
@@ -510,6 +517,7 @@ export function TrackTable({
   queue = false,
   review = false,
   showPlays = false,
+  onDeleteKey,
 }: {
   params: ListParams;
   total: number;
@@ -524,6 +532,8 @@ export function TrackTable({
   reorderable?: boolean;
   /** "Times played" and "Last played" (SPEC 13.4): once some track has been played. */
   showPlays?: boolean;
+  /** Delete / Backspace on the selection: remove it from the playlist or the library. */
+  onDeleteKey?: ((trackIds: number[]) => void) | undefined;
 }) {
   const { t } = useTranslation();
   const density = useLibraryStore((s) => s.density);
@@ -648,6 +658,25 @@ export function TrackTable({
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && e.target === e.currentTarget) setSelected([]);
+        // On the grid or a row (not a field inside a row, such as the key editor).
+        const own = e.target === e.currentTarget || (e.target as HTMLElement).role === "row";
+        if (!own) return;
+        if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "a") {
+          // Select all: every track of this list (search and filters included), not only
+          // the rows loaded so far.
+          e.preventDefault();
+          void fetchAllIds(params)
+            .then(setSelected)
+            .catch((err: unknown) =>
+              useToastStore.getState().push({
+                title: t("library.selectAllFailed", { error: errorMessage(err) }),
+                tone: "danger",
+              }),
+            );
+        } else if ((e.key === "Delete" || e.key === "Backspace") && selected.length > 0) {
+          e.preventDefault();
+          onDeleteKey?.(selected);
+        }
       }}
       className="min-h-0 flex-1 overflow-auto outline-none"
     >

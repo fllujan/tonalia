@@ -75,14 +75,10 @@ The **report** below gives the share of correct cues and the failures by section
 - **Density:** switch between comfortable and compact rows.
 - **Selection:**
   - With the mouse: click, Shift+click for a range, ⌘/Ctrl+click for single tracks.
-  - With the keyboard: arrows, Shift+arrows, Home/End and Page Up/Down.
+  - With the keyboard: arrows, Shift+arrows, Home/End and Page Up/Down. **⌘A** (Ctrl+A on Windows) selects every track in the list, with your search and filters applied.
 - **Open a track:** double-click or Enter.
-- **Context menu** (right-click):
-  - play it or open the detail;
-  - load it on a deck or add it to a playlist;
-  - re-analyse it or edit its info;
-  - show it in Finder/Explorer;
-  - remove it from the library. Removing **never deletes the file**.
+- **Selection bar:** selecting tracks shows a floating bar with Tags…, Re-analyse, Add to playlist, Build a set and “More actions” (edit info, open in Pro, stems, mark as played, remove from the playlist and **remove from the library**).
+- **Remove from the library:** in “More actions” or with the **Delete** key (⌫ on Mac). Tonalia asks first and **never deletes the files**: they stay on your disk and you can add them again. It does forget what it knew about those tracks (analysis, edited cues, favourites, history and their place in playlists). To empty a whole list: ⌘A, then Delete. Inside a playlist, Delete only takes the tracks out of that playlist.
 
 ### Key notation
 

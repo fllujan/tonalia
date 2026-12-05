@@ -1,6 +1,7 @@
 import { QueueProgress } from "../analysis/QueueProgress";
 import { useQueryClient } from "@tanstack/react-query";
 import { markReviewed } from "./markReviewed";
+import { useRemoveFromLibrary } from "./removeFromLibraryStore";
 import { QueueSummary } from "../analysis/QueueSummary";
 import { SegmentThumb } from "../../components/SegmentThumb";
 import {
@@ -505,6 +506,18 @@ export function LibraryView({
               reorderable={reorderable}
               queue={scope === "queue"}
               review={scope === "review"}
+              onDeleteKey={
+                regular
+                  ? (trackIds) =>
+                      isNonEmpty(trackIds) &&
+                      removeTracks.mutate(
+                        { playlistId: playlist.id, trackIds },
+                        { onSuccess: () => useLibraryStore.getState().setSelected([]) },
+                      )
+                  : scope === "session"
+                    ? undefined
+                    : (trackIds) => useRemoveFromLibrary.getState().open(trackIds)
+              }
             />
           )}
         </div>

@@ -77,14 +77,16 @@ export function isNonEmpty<T>(items: T[]): items is [T, ...T[]] {
   return items.length > 0;
 }
 
-/** Every track id of a query (paged; used when an action applies to the whole view). */
+/** Every track id of a query, in its order (used when an action applies to the whole view). */
 export async function fetchAllIds(params: ListParams): Promise<number[]> {
-  const ids: number[] = [];
-  for (let offset = 0; ; offset += 5000) {
-    const page = await request("library.list", { ...params, offset, limit: 5000 });
-    ids.push(...page.items.map((t) => t.id));
-    if (ids.length >= page.total || page.items.length === 0) return ids;
-  }
+  return (await request("library.ids", params)).ids;
+}
+
+/** Take tracks out of the library. The audio files stay on disk; Tonalia's data for them
+ * (analysis, cues, favourites, history, their place in playlists) goes. */
+export async function removeFromLibrary(trackIds: number[]): Promise<number> {
+  if (!isNonEmpty(trackIds)) return 0;
+  return (await request("library.remove", { trackIds })).removed;
 }
 
 export async function startImport(paths: string[]): Promise<void> {

@@ -31,6 +31,8 @@ export const SHORTCUT_GROUPS: readonly { group: string; items: Shortcut[] }[] = 
       { keys: ["@home", "@end"], action: "ends" },
       { keys: ["↵"], action: "open" },
       { keys: ["@space"], action: "playPause" },
+      { keys: [MOD, "A"], action: "selectAll" },
+      { keys: ["@delete"], action: "removeTracks" },
       { keys: ["Esc"], action: "deselect" },
     ],
   },
