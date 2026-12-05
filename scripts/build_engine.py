@@ -158,9 +158,54 @@ def release_options() -> dict[str, object]:
     return {"createUpdaterArtifacts": True} if os.environ.get("TONALIA_UPDATER_ARTIFACTS") else {}
 
 
+# ---- Windows: version resource of the engine executable ----
+# SignPath (docs/signing.md) signs only files whose product name and version match the
+# release, so tonalia-engine.exe carries them like the app's own tonalia.exe does.
+
+
+def app_version() -> str:
+    conf = ROOT / "app" / "src-tauri" / "tauri.conf.json"
+    return str(json.loads(conf.read_text(encoding="utf-8"))["version"])
+
+
+def windows_version_info(version: str) -> str:
+    """PyInstaller ``--version-file`` contents for tonalia-engine.exe."""
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
+    if not match:
+        raise ValueError(f"expected a MAJOR.MINOR.PATCH version, got {version!r}")
+    numbers = (*(int(g) for g in match.groups()), 0)
+    strings = {
+        "CompanyName": "Tonalia",
+        "FileDescription": "Tonalia analysis engine",
+        "FileVersion": version,
+        "InternalName": "tonalia-engine",
+        "LegalCopyright": "AGPL-3.0-or-later",
+        "OriginalFilename": "tonalia-engine.exe",
+        "ProductName": "Tonalia",
+        "ProductVersion": version,
+    }
+    table = ",\n          ".join(f"StringStruct({k!r}, {v!r})" for k, v in strings.items())
+    return f"""VSVersionInfo(
+  ffi=FixedFileInfo(filevers={numbers}, prodvers={numbers}, mask=0x3f, flags=0x0,
+                    OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([StringTable('040904B0', [
+          {table}])]),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])
+  ]
+)
+"""
+
+
 def build(triple: str, out: Path) -> Path:
     work = ROOT / ".cache" / "pyinstaller"
     dist = work / "dist"
+    work.mkdir(parents=True, exist_ok=True)
+    version_args: list[str] = []
+    if "windows" in triple:
+        version_file = work / "version_info.txt"
+        version_file.write_text(windows_version_info(app_version()), encoding="utf-8")
+        version_args = ["--version-file", str(version_file)]
     cmd = [
         "uv", "run", "--project", str(ENGINE), "--group", "build",
         "pyinstaller", "--noconfirm", "--clean", "--onedir",
@@ -168,6 +213,7 @@ def build(triple: str, out: Path) -> Path:
         "--distpath", str(dist), "--workpath", str(work / "build"), "--specpath", str(work),
         "--paths", str(ENGINE),
         "--collect-data", "tonalia_engine",  # analysis config (key_weights.json, ...)
+        *version_args,
         str(ENGINE / "packaging" / "entry.py"),
     ]  # fmt: skip
     subprocess.run(cmd, check=True)

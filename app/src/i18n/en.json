@@ -307,7 +307,10 @@
     "sourceHint": "Tonalia is free software: you can read, change and share its code under the AGPL-3.0.",
     "table": "Library table",
     "gainColumn": "“Gain” column",
-    "gainColumnHint": "How much to turn each track up or down to even out the volume (ReplayGain, −18 LUFS reference). Written into the files from Tags."
+    "gainColumnHint": "How much to turn each track up or down to even out the volume (ReplayGain, −18 LUFS reference). Written into the files from Tags.",
+    "codeSigning": "Code signing",
+    "codeSigningCredit": "Free code signing provided by SignPath.io, certificate by SignPath Foundation.",
+    "codeSigningHint": "On Windows, Tonalia is signed in the name of SignPath Foundation. The policy is in CODE_SIGNING_POLICY.md, in the source code."
   },
   "quality": {
     "emptyTitle": "No tracks with quality issues",

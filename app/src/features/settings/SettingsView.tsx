@@ -163,6 +163,11 @@ function About() {
         <dd className="font-mono text-control text-text">github.com/fllujan/tonalia</dd>
         <dd className="text-control text-text-3">{t("settings.sourceHint")}</dd>
       </dl>
+      <dl className="flex flex-col gap-1">
+        <dt className="text-label uppercase text-text-3">{t("settings.codeSigning")}</dt>
+        <dd className="text-control text-text">{t("settings.codeSigningCredit")}</dd>
+        <dd className="text-control text-text-3">{t("settings.codeSigningHint")}</dd>
+      </dl>
       <div className="flex flex-col items-start gap-2">
         <button
           type="button"

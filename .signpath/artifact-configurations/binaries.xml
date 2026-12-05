@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tonalia's own executables, before they go into the installers (docs/signing.md).
+  Upload this file in SignPath as the artifact configuration "binaries".
+  Only what this repository builds is signed: the Python runtime, its libraries, FFmpeg and
+  Rubber Band inside engine/_internal belong to their own projects and stay as they come
+  (SignPath Foundation terms: "sign your own binaries only").
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="tonalia.exe" product-name="Tonalia" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="engine/tonalia-engine.exe" product-name="Tonalia" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

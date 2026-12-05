@@ -307,7 +307,10 @@
     "sourceHint": "Tonalia es software libre: puedes leer, cambiar y compartir su código bajo la AGPL-3.0.",
     "table": "Tabla de la biblioteca",
     "gainColumn": "Columna «Ganancia»",
-    "gainColumnHint": "Cuánto subir o bajar cada tema para igualar el volumen (ReplayGain, referencia −18 LUFS). Se escribe en los archivos desde Tags."
+    "gainColumnHint": "Cuánto subir o bajar cada tema para igualar el volumen (ReplayGain, referencia −18 LUFS). Se escribe en los archivos desde Tags.",
+    "codeSigning": "Firma de código",
+    "codeSigningCredit": "Firma de código gratuita de SignPath.io, certificado de SignPath Foundation.",
+    "codeSigningHint": "En Windows, Tonalia va firmada a nombre de SignPath Foundation. La política está en CODE_SIGNING_POLICY.md, en el código fuente."
   },
   "quality": {
     "emptyTitle": "Ningún tema con problemas de calidad",

@@ -289,3 +289,15 @@ def test_bump_version_rejects_bad_versions_and_detects_drift(tmp_path: Path) -> 
 def test_the_repository_versions_agree() -> None:
     bump = _load("bump_version")
     assert bump.check(SCRIPTS.parent) == []
+
+
+def test_windows_engine_carries_the_product_name_and_version(tmp_path: Path) -> None:
+    # SignPath only signs a file whose product name and version match the release.
+    build = _load("build_engine")
+    text = build.windows_version_info("1.2.3")
+    assert "StringStruct('ProductName', 'Tonalia')" in text
+    assert "StringStruct('ProductVersion', '1.2.3')" in text
+    assert "filevers=(1, 2, 3, 0)" in text
+    assert "StringStruct('OriginalFilename', 'tonalia-engine.exe')" in text
+    with pytest.raises(ValueError):
+        build.windows_version_info("1.2")

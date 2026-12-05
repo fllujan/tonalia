@@ -68,6 +68,10 @@ jobs:
             target: x86_64-pc-windows-msvc
             platform: windows-x86_64
     runs-on: ${{ matrix.os }}
+    # actions: read lets SignPath fetch the unsigned Windows files this job uploads.
+    permissions:
+      contents: read
+      actions: read
     defaults:
       run:
         shell: bash
@@ -140,8 +144,25 @@ jobs:
           TONALIA_UPDATER_ARTIFACTS: "1"
         run: uv run --project engine python scripts/build_engine.py --target ${{ matrix.target }}
 
+      # Windows code signing with SignPath (docs/signing.md), once the repository has it set
+      # up; without the SIGNPATH_API_TOKEN secret the Windows build is the same as before.
+      - name: Check for Windows signing
+        id: signpath
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          if [ "${{ runner.os }}" != "Windows" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$SIGNPATH_API_TOKEN" ]; then
+            echo "::warning::no SIGNPATH_API_TOKEN secret: the Windows installers are not signed"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
       # Tauri notarizes the app when the Apple ID variables are present (macOS only).
       - name: Build signed installers
+        if: steps.signpath.outputs.enabled != 'true'
         working-directory: app
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -150,6 +171,136 @@ jobs:
           APPLE_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_PASSWORD || '' }}
           APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
         run: pnpm tauri build --config src-tauri/binaries/tauri.bundle.conf.json
+
+      # ---- Windows with SignPath: sign the app and the engine, bundle, sign the installers ----
+      # The installers pack tonalia.exe and the engine, so those are signed first. Only this
+      # project's own executables are signed; the libraries inside the engine (Python, numpy,
+      # PyTorch...) and FFmpeg belong to their projects (SignPath Foundation terms). Each of
+      # the two signing requests waits for a manual approval in SignPath.
+      - name: Build the app (Windows, before signing)
+        if: steps.signpath.outputs.enabled == 'true'
+        working-directory: app
+        run: pnpm tauri build --no-bundle --config src-tauri/binaries/tauri.bundle.conf.json
+
+      - name: Collect the executables to sign
+        if: steps.signpath.outputs.enabled == 'true'
+        run: |
+          staging="$RUNNER_TEMP/windows-unsigned-binaries"
+          mkdir -p "$staging/engine"
+          cp app/src-tauri/target/release/tonalia.exe "$staging/"
+          cp app/src-tauri/binaries/engine/tonalia-engine.exe "$staging/engine/"
+
+      - name: Upload the executables to sign
+        id: unsigned-binaries
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-unsigned-binaries
+          path: ${{ runner.temp }}/windows-unsigned-binaries
+          if-no-files-found: error
+
+      - name: Sign the app and the engine (SignPath, waits for approval)
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: binaries
+          github-artifact-id: ${{ steps.unsigned-binaries.outputs.artifact-id }}
+          parameters: |
+            version: "${{ needs.version.outputs.version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 10800
+          output-artifact-directory: ${{ runner.temp }}/windows-signed-binaries
+
+      - name: Put the signed executables in place
+        if: steps.signpath.outputs.enabled == 'true'
+        run: |
+          signed="$RUNNER_TEMP/windows-signed-binaries"
+          cp "$signed/tonalia.exe" app/src-tauri/target/release/tonalia.exe
+          cp "$signed/engine/tonalia-engine.exe" app/src-tauri/binaries/engine/tonalia-engine.exe
+          # The build also copied the resources next to the app; keep that copy the same.
+          copy=app/src-tauri/target/release/engine/tonalia-engine.exe
+          if [ -f "$copy" ]; then cp "$signed/engine/tonalia-engine.exe" "$copy"; fi
+
+      - name: Build the installers from the signed executables
+        if: steps.signpath.outputs.enabled == 'true'
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm tauri bundle --bundles nsis,msi --config src-tauri/binaries/tauri.bundle.conf.json
+
+      - name: Collect the installers to sign
+        if: steps.signpath.outputs.enabled == 'true'
+        run: |
+          bundle=app/src-tauri/target/release/bundle
+          staging="$RUNNER_TEMP/windows-unsigned-installers"
+          mkdir -p "$staging"
+          cp "$bundle"/nsis/*-setup.exe "$bundle"/msi/*.msi "$staging/"
+          ls "$staging"
+
+      - name: Upload the installers to sign
+        id: unsigned-installers
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-unsigned-installers
+          path: ${{ runner.temp }}/windows-unsigned-installers
+          if-no-files-found: error
+
+      - name: Sign the installers (SignPath, waits for approval)
+        if: steps.signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installers
+          github-artifact-id: ${{ steps.unsigned-installers.outputs.artifact-id }}
+          parameters: |
+            version: "${{ needs.version.outputs.version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 10800
+          output-artifact-directory: ${{ runner.temp }}/windows-signed-installers
+
+      # Signing the setup changes its bytes, so the updater signature (.sig) is made again
+      # over the signed file; otherwise the in-app updater would reject the download.
+      - name: Put the signed installers in place and sign the update
+        if: steps.signpath.outputs.enabled == 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          bundle=app/src-tauri/target/release/bundle
+          signed="$RUNNER_TEMP/windows-signed-installers"
+          cp "$signed"/*-setup.exe "$bundle/nsis/"
+          cp "$signed"/*.msi "$bundle/msi/"
+          for setup in "$bundle"/nsis/*-setup.exe; do
+            rm -f "$setup.sig"
+            (cd app && pnpm tauri signer sign "../$setup")
+            test -s "$setup.sig"
+          done
+
+      - name: Check the Windows signatures
+        if: steps.signpath.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $files = @(
+            "app/src-tauri/target/release/tonalia.exe",
+            "app/src-tauri/binaries/engine/tonalia-engine.exe"
+          ) + (Get-ChildItem app/src-tauri/target/release/bundle/nsis/*-setup.exe).FullName `
+            + (Get-ChildItem app/src-tauri/target/release/bundle/msi/*.msi).FullName
+          $bad = 0
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature $f
+            Write-Host "$($sig.Status)  $($sig.SignerCertificate.Subject)  $f"
+            if ($sig.Status -ne "Valid") { $bad++ }
+          }
+          if ($bad) { Write-Error "$bad file(s) without a valid signature"; exit 1 }
 
       - name: Check the macOS signature
         if: runner.os == 'macOS' && env.APPLE_SIGNING_IDENTITY != ''

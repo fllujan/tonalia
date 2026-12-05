@@ -24,8 +24,9 @@ No hace falta instalar Python, FFmpeg ni nada más: todo va dentro de la app.
 
 1. Ejecuta `Tonalia_X.Y.Z_x64-setup.exe` y elige idioma (español o inglés). Se instala para tu
    usuario y no pide permisos de administrador.
-2. Windows SmartScreen puede avisar de que la app no es conocida (aún no lleva firma de
-   Windows): pulsa **Más información → Ejecutar de todas formas**.
+2. Las versiones firmadas muestran **SignPath Foundation** como editor (firma gratuita para
+   código abierto). Aun así, Windows SmartScreen puede avisar los primeros días de cada versión
+   (o siempre, en versiones sin firma): pulsa **Más información → Ejecutar de todas formas**.
 3. El `.msi` (en inglés) está pensado para instalaciones gestionadas.
 
 ### Actualizaciones y desinstalación
@@ -53,7 +54,9 @@ Nothing else to install: Python, FFmpeg and the rest are inside the app.
 - **macOS:** drag Tonalia to Applications and open it. It is signed with a Developer ID
   certificate and notarized by Apple, so the first time macOS only asks whether to open an app
   downloaded from the internet: press **Open**.
-- **Windows:** run the `-setup.exe` (Spanish or English, per-user, no admin rights). If SmartScreen
-  warns, choose **More info → Run anyway**. The English `.msi` is meant for managed installs.
+- **Windows:** run the `-setup.exe` (Spanish or English, per-user, no admin rights). Signed releases
+  show **SignPath Foundation** as the publisher (free code signing for open source). SmartScreen
+  may still warn during a release's first days (or always, on unsigned builds): choose **More
+  info → Run anyway**. The English `.msi` is meant for managed installs.
 - **Updates** are offered in the app and installed only when you ask (Settings → Updates).
   Uninstalling keeps your library in the app data folder; your music files are never touched.
