@@ -8,5 +8,5 @@ import os
 for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
     os.environ.setdefault(_var, "1")
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 PROTOCOL_VERSION = 1
