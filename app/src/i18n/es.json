@@ -1913,6 +1913,7 @@
       "playlist_kind": "Esa operación no se puede hacer con este tipo de playlist (una carpeta o una playlist inteligente).",
       "favorite_same": "Un favorito necesita dos temas distintos.",
       "not_enough_ratings": "Hacen falta {{needed}} valoraciones para calibrar; llevas {{count}}.",
+      "not_enough_references": "Hacen falta {{needed}} temas con la tonalidad en los tags para calibrar; hay {{count}}.",
       "group_not_found": "Ese grupo de duplicados ya no existe: vuelve a buscar duplicados.",
       "session_not_found": "Esa sesión del historial ya no existe."
     }

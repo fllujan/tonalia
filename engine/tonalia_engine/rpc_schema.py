@@ -69,6 +69,7 @@ ErrorReason = Literal[
     "playlist_kind",
     "favorite_same",
     "not_enough_ratings",
+    "not_enough_references",
     "group_not_found",
     "session_not_found",
 ]
@@ -718,6 +719,64 @@ class KeyTagsReadResult(RpcModel):
     found: int  # tracks that now have a tag key
     written_by_tonalia: int  # tracks whose only key in the tags was Tonalia's own
     unreadable: int
+
+
+KeyConfusion = Literal["correct", "fifth", "relative", "parallel", "other"]
+
+
+class KeyAgreement(RpcModel):
+    """Analysed keys against the keys in the tags."""
+
+    tracks: int
+    exact: float  # 0-1, same key
+    mirex: float  # 0-1, MIREX weighting (fifth 0.5, relative 0.3, parallel 0.2)
+    confusions: dict[KeyConfusion, int]
+
+
+class KeyCalibrationReport(RpcModel):
+    """The calibration last applied: agreement before -> after (5-fold CV)."""
+
+    tracks: int
+    before: KeyAgreement
+    after: KeyAgreement
+    calibrated_at: str
+
+
+class KeyPersonalStatus(RpcModel):
+    references: int  # tracks with a key in their tags and stored evidence
+    needed: int
+    model: EnergyModelName
+    calibration: KeyCalibrationReport | None
+
+
+class KeyComparison(RpcModel):
+    with_tag_key: int  # tracks whose tags carry a key
+    needs_reanalysis: int  # of those, analysed before the key evidence was kept
+    protected: int  # of those, keys edited by hand or imported (left out)
+    agreement: KeyAgreement
+    in_candidates: int  # tag key is the analysed key or one of its two alternatives
+    status: KeyPersonalStatus
+
+
+class KeyCalibrateParams(RpcModel):
+    """Fit the key decision to the tags; ``apply`` makes it active if it improves."""
+
+    apply: bool = False
+
+
+class KeyCalibrateResult(RpcModel):
+    tracks: int
+    before: KeyAgreement  # the shipped decision
+    after: KeyAgreement  # the calibrated one, on tracks it was not fitted on
+    improves: bool
+    applied: bool
+    updated: int  # tracks whose key was decided again
+    status: KeyPersonalStatus
+
+
+class KeyRevertResult(RpcModel):
+    updated: int
+    status: KeyPersonalStatus
 
 
 class TrackUpdateParams(RpcModel):
@@ -2177,6 +2236,10 @@ METHODS: dict[str, tuple[type[RpcModel] | None, type[RpcModel]]] = {
     "energy.importPreview": (EnergyImportPreviewParams, EnergyImportPreview),
     "energy.import": (EnergyImportParams, EnergyImportResult),
     "keyPersonal.readTags": (None, KeyTagsReadResult),
+    "keyPersonal.status": (None, KeyPersonalStatus),
+    "keyPersonal.compare": (None, KeyComparison),
+    "keyPersonal.calibrate": (KeyCalibrateParams, KeyCalibrateResult),
+    "keyPersonal.revert": (None, KeyRevertResult),
     "cues.list": (TrackIdParams, CueList),
     "cues.set": (CueSetParams, Cue),
     "cues.delete": (CueSlotParams, CueDeleteResult),

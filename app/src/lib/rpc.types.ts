@@ -77,6 +77,7 @@ export interface ErrorInfo {
     | "playlist_kind"
     | "favorite_same"
     | "not_enough_ratings"
+    | "not_enough_references"
     | "group_not_found"
     | "session_not_found";
 }
@@ -1016,10 +1017,63 @@ export interface JobStartedEvent {
   jobId: string;
   kind: string;
 }
+/**
+ * Analysed keys against the keys in the tags.
+ */
+export interface KeyAgreement {
+  confusions: {
+    [k: string]: number;
+  };
+  exact: number;
+  mirex: number;
+  tracks: number;
+}
+/**
+ * Fit the key decision to the tags; ``apply`` makes it active if it improves.
+ */
+export interface KeyCalibrateParams {
+  apply?: boolean;
+}
+export interface KeyCalibrateResult {
+  after: KeyAgreement;
+  applied: boolean;
+  before: KeyAgreement;
+  improves: boolean;
+  status: KeyPersonalStatus;
+  tracks: number;
+  updated: number;
+}
+export interface KeyPersonalStatus {
+  calibration: KeyCalibrationReport | null;
+  model: "default" | "personal";
+  needed: number;
+  references: number;
+}
+/**
+ * The calibration last applied: agreement before -> after (5-fold CV).
+ */
+export interface KeyCalibrationReport {
+  after: KeyAgreement;
+  before: KeyAgreement;
+  calibratedAt: string;
+  tracks: number;
+}
+export interface KeyComparison {
+  agreement: KeyAgreement;
+  inCandidates: number;
+  needsReanalysis: number;
+  protected: number;
+  status: KeyPersonalStatus;
+  withTagKey: number;
+}
 export interface KeyCount {
   count: number;
   mode: "major" | "minor";
   root: number;
+}
+export interface KeyRevertResult {
+  status: KeyPersonalStatus;
+  updated: number;
 }
 /**
  * Reading the key in every file's tags again (``keyPersonal.readTags``).
@@ -1357,6 +1411,7 @@ export interface RpcErrorData {
     | "playlist_kind"
     | "favorite_same"
     | "not_enough_ratings"
+    | "not_enough_references"
     | "group_not_found"
     | "session_not_found";
 }
@@ -1754,7 +1809,11 @@ export interface RpcMethods {
   "import.preview": { params: ImportOptions; result: JobStarted };
   "import.undo": { params: ImportUndoParams; result: ImportUndoResult };
   "job.cancel": { params: JobCancelParams; result: JobCancelResult };
+  "keyPersonal.calibrate": { params: KeyCalibrateParams; result: KeyCalibrateResult };
+  "keyPersonal.compare": { params: null; result: KeyComparison };
   "keyPersonal.readTags": { params: null; result: KeyTagsReadResult };
+  "keyPersonal.revert": { params: null; result: KeyRevertResult };
+  "keyPersonal.status": { params: null; result: KeyPersonalStatus };
   "library.addPaths": { params: AddPathsParams; result: JobStarted };
   "library.genres": { params: null; result: GenreList };
   "library.get": { params: TrackIdParams; result: TrackDetail };

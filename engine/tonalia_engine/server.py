@@ -16,6 +16,7 @@ from . import (
     convert,
     cue_review,
     energy_personal,
+    key_personal,
     playlist_builder,
     spectrograms,
     tag_keys,
@@ -126,6 +127,13 @@ from .rpc_schema import (
     JobCancelResult,
     JobStarted,
     JobStartedEvent,
+    KeyAgreement,
+    KeyCalibrateParams,
+    KeyCalibrateResult,
+    KeyCalibrationReport,
+    KeyComparison,
+    KeyPersonalStatus,
+    KeyRevertResult,
     KeyTagsReadResult,
     LibraryPage,
     LibraryQuery,
@@ -462,6 +470,54 @@ def build_dispatcher(ctx: EngineContext) -> Dispatcher:
             written_by_tonalia=r.written_by_tonalia,
             unreadable=r.unreadable,
         )
+
+    def key_status() -> KeyPersonalStatus:
+        st = key_personal.status(ctx.db)
+        report = st.calibration
+        return KeyPersonalStatus(
+            references=st.references,
+            needed=st.needed,
+            model="personal" if st.model == "personal" else "default",
+            calibration=KeyCalibrationReport.model_validate(report) if report else None,
+        )
+
+    def key_agreement(a: key_personal.Agreement) -> KeyAgreement:
+        return KeyAgreement.model_validate(a.to_json())
+
+    @d.method("keyPersonal.status")
+    def key_status_method(_: Params) -> KeyPersonalStatus:
+        return key_status()
+
+    @d.method("keyPersonal.compare")
+    def key_compare(_: Params) -> KeyComparison:
+        c = key_personal.compare(ctx.db)
+        return KeyComparison(
+            with_tag_key=c.with_tag_key,
+            needs_reanalysis=c.needs_reanalysis,
+            protected=c.protected,
+            agreement=key_agreement(c.agreement),
+            in_candidates=c.in_candidates,
+            status=key_status(),
+        )
+
+    @d.method("keyPersonal.calibrate")
+    def key_calibrate(params: Params) -> KeyCalibrateResult:
+        p = parse_params(KeyCalibrateParams, params)
+        out = invalid_on_value_error(lambda: key_personal.calibrate_library(ctx.db, p.apply))
+        cal = out.calibration
+        return KeyCalibrateResult(
+            tracks=cal.tracks,
+            before=key_agreement(cal.before),
+            after=key_agreement(cal.after),
+            improves=cal.improves,
+            applied=out.applied,
+            updated=out.updated,
+            status=key_status(),
+        )
+
+    @d.method("keyPersonal.revert")
+    def key_revert(_: Params) -> KeyRevertResult:
+        return KeyRevertResult(updated=key_personal.revert(ctx.db), status=key_status())
 
     def invalid_on_value_error(action: Callable[[], T]) -> T:
         try:

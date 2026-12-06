@@ -12,44 +12,29 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, TypeVar
 
-from tonalia_engine.keys import Key, compatibility, parse_key
+from tonalia_engine.key_scoring import (
+    MIREX_FIFTH,
+    MIREX_PARALLEL,
+    MIREX_RELATIVE,
+    MIREX_WEIGHTS,
+    mirex_category,
+)
+from tonalia_engine.keys import Key, parse_key
 from tonalia_engine.library import scan
 from tonalia_engine.metadata import MetadataError, read_metadata
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "docs" / "accuracy.json"
+# The MIREX scoring lives in the engine (the personal key calibration uses it too).
+__all__ = [
+    "MIREX_FIFTH",
+    "MIREX_PARALLEL",
+    "MIREX_RELATIVE",
+    "MIREX_WEIGHTS",
+    "mirex_category",
+]
 T = TypeVar("T")
 R = TypeVar("R")
-
-# MIREX key-detection weighting.
-MIREX_FIFTH = 0.5
-MIREX_RELATIVE = 0.3
-MIREX_PARALLEL = 0.2
-
-
-def mirex_category(estimate: Key | None, reference: Key) -> str:
-    if estimate is None:
-        return "none"
-    if estimate == reference:
-        return "correct"
-    relation = compatibility(reference, estimate).relation
-    if relation == "adjacent":  # a fifth up or down, same mode
-        return "fifth"
-    if relation == "relative":
-        return "relative"
-    if estimate.root == reference.root:
-        return "parallel"
-    return "other"
-
-
-MIREX_WEIGHTS = {
-    "correct": 1.0,
-    "fifth": MIREX_FIFTH,
-    "relative": MIREX_RELATIVE,
-    "parallel": MIREX_PARALLEL,
-    "other": 0.0,
-    "none": 0.0,
-}
 
 
 def tempo_accuracy(estimate: float | None, reference: float) -> tuple[bool, bool]:

@@ -30,6 +30,7 @@ from ..duplicates import save_fingerprint
 from ..energy_personal import personal_params
 from ..errors import TonaliaError, classify
 from ..jobs import JobContext, JobManager, Notifier
+from ..key_personal import personal_params as personal_key_params
 from ..rpc_schema import AnalysisSummary, AnalysisTrackDone, ErrorInfo, EventParams
 from .pipeline import ANALYSIS_VERSION, AnalysisSettings, analyze_file
 from .spectrogram import write_spectrogram
@@ -141,7 +142,10 @@ class AnalysisQueue:
         lo, hi = db.get_setting("bpm_range", [70.0, 180.0])
         workers = int(db.get_setting("analysis_workers", 0) or 0) or self._workers
         settings = AnalysisSettings(
-            min_bpm=float(lo), max_bpm=float(hi), energy_params=personal_params(db)
+            min_bpm=float(lo),
+            max_bpm=float(hi),
+            energy_params=personal_params(db),
+            key_params=personal_key_params(db),
         )
         return settings, workers or default_workers()
 

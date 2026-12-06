@@ -1913,6 +1913,7 @@
       "playlist_kind": "That cannot be done with this kind of playlist (a folder or a smart playlist).",
       "favorite_same": "A favorite needs two different tracks.",
       "not_enough_ratings": "Calibrating needs {{needed}} ratings; you have {{count}}.",
+      "not_enough_references": "Calibrating needs {{needed}} tracks with a key in their tags; there are {{count}}.",
       "group_not_found": "That duplicate group no longer exists: search for duplicates again.",
       "session_not_found": "That history session no longer exists."
     }
