@@ -105,36 +105,46 @@ typography:
     lineHeight: "40px"
   headline:
     fontFamily: "Bricolage Grotesque Variable, system-ui, sans-serif"
-    fontSize: "22px"
+    fontSize: "24px"
     fontWeight: 600
-    lineHeight: "28px"
+    lineHeight: "30px"
   title:
     fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 600
     lineHeight: "22px"
   body:
     fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
-    fontSize: "13px"
+    fontSize: "14px"
     fontWeight: 400
-    lineHeight: "20px"
+    lineHeight: "21px"
   control:
     fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
-    fontSize: "13px"
+    fontSize: "14px"
     fontWeight: 500
-    lineHeight: "18px"
+    lineHeight: "20px"
   label:
     fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
-    fontSize: "11px"
+    fontSize: "11.5px"
     fontWeight: 600
     lineHeight: "16px"
     letterSpacing: "0.04em"
   data:
     fontFamily: "Martian Mono Variable, ui-monospace, monospace"
-    fontSize: "13px"
+    fontSize: "14px"
     fontWeight: 450
-    lineHeight: "18px"
+    lineHeight: "20px"
     fontFeature: "tnum, zero"
+  row-title:
+    fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: "20px"
+  row-meta:
+    fontFamily: "Instrument Sans Variable, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: "18px"
   data-lg:
     fontFamily: "Martian Mono Variable, ui-monospace, monospace"
     fontSize: "28px"
@@ -239,7 +249,7 @@ components:
 
 Tonalia es la herramienta de preparación de un DJ a las dos de la madrugada: una sala a oscuras, un fondo nocturno ligeramente violeta y, encima, solo se encienden las cosas que importan para mezclar, como los LEDs de una cabina. Tiene que verse como un instrumento profesional, no como un juguete, pero con el brillo cálido de una cabina iluminada. Es musical, nocturna, precisa y cálida; libre y de la comunidad, cercana y sin agresividad comercial.
 
-El sistema es **oscuro primero** y **denso**: el cuerpo es de 13 px, como en las apps de audio profesionales, y las superficies se separan por capas tonales y bordes de 1 px, casi sin sombras. El color fuerte no decora la interfaz: está reservado para la **información musical** (tonalidad, energía, cues, decks y stems), de modo que una tabla de miles de temas se lee de un vistazo y los temas compatibles «se ven» compatibles. La marca vive en un único gesto de brillo, el degradado aurora, usado con cuentagotas.
+El sistema es **oscuro primero** y **denso**: el cuerpo es de 14 px (subió de 13 en la renovación visual de 2026-12 para leerse mejor en sesiones largas), y las superficies se separan por capas tonales y bordes de 1 px, casi sin sombras. El color fuerte no decora la interfaz: está reservado para la **información musical** (tonalidad, energía, cues, decks y stems), de modo que una tabla de miles de temas se lee de un vistazo y los temas compatibles «se ven» compatibles. La marca vive en un único gesto de brillo, el degradado aurora, usado con cuentagotas.
 
 Rechazos confirmados: no parecerse a otras aplicaciones para DJs (ni colores corporativos, ni disposición idéntica, ni iconos); nada de estética «gamer» (sin neones agresivos, sin biseles, sin fuentes futuristas); nunca la palabra «Camelot».
 
@@ -247,7 +257,7 @@ Rechazos confirmados: no parecerse a otras aplicaciones para DJs (ni colores cor
 - Noche violeta por capas: `bg` → `surface-1` → `surface-2` → `surface-3`, con bordes de 1 px.
 - El color es dato: rueda armónica (24 tonos), energía (10), cues (8), decks (2) y stems (5).
 - Datos musicales siempre en Martian Mono estrecha, como la pantalla de un equipo.
-- Densidad profesional: base 13 px, controles de 32 px, filas de 28–36 px.
+- Densidad profesional: base 14 px, controles de 30–32 px, filas de 32–44 px.
 - Aurora como único brillo de marca, uno o dos usos por pantalla.
 - Modo claro completo, con los colores de estado oscurecidos para AA.
 
@@ -347,16 +357,17 @@ Tres bandas apiladas al estilo RGB de las cabinas: graves `wave-low`, medios `wa
 **Body Font:** Instrument Sans (variable; con system-ui)
 **Label/Mono Font:** Martian Mono (variable, al 87,5 % de ancho; con ui-monospace)
 
-**Character:** Bricolage Grotesque pone la voz cálida y con carácter en los títulos: sus remates de tinta y su tamaño óptico la alejan de la grotesca genérica. Instrument Sans es la interfaz: precisa, compacta y legible a 13 px en tablas densas. Martian Mono, estrechada al 87,5 % y con el cero tachado, convierte tonalidades, BPM y tiempos en la pantalla de un equipo de cabina. Las tres son OFL y van empaquetadas en la app (`@fontsource-variable`), sin cargarse de internet. Sustituyeron a Inter, Space Grotesk y JetBrains Mono el 2026-10-12 para que la tipografía no fuera genérica.
+**Character:** Bricolage Grotesque pone la voz cálida y con carácter en los títulos: sus remates de tinta y su tamaño óptico la alejan de la grotesca genérica. Instrument Sans es la interfaz: precisa, compacta y legible a 14 px en tablas densas. Martian Mono, estrechada al 87,5 % y con el cero tachado, convierte tonalidades, BPM y tiempos en la pantalla de un equipo de cabina. Las tres son OFL y van empaquetadas en la app (`@fontsource-variable`), sin cargarse de internet. Sustituyeron a Inter, Space Grotesk y JetBrains Mono el 2026-10-12 para que la tipografía no fuera genérica.
 
 ### Hierarchy
 - **Display** (600, 32 px, 40 px): bienvenida y títulos grandes.
-- **Headline** (600, 22 px, 28 px): títulos de pantalla y título del tema en el detalle.
-- **Title** (600, 15 px, 22 px; Instrument Sans): títulos de sección y de tarjeta.
-- **Body** (400, 13 px, 20 px): texto corrido, descripciones y guías.
-- **Control** (400–500, 13 px, 18 px): tabla, botones y campos.
-- **Label** (600, 11 px, 16 px, +4 % de interletrado, MAYÚSCULAS): encabezados de la barra lateral y etiquetas pequeñas.
-- **Data** (Martian Mono 450 al 87,5 % de ancho, 13 px, 18 px, cifras tabulares y cero tachado): tonalidad, BPM, tiempos, energía y contadores.
+- **Headline** (600, 24 px, 30 px): títulos de pantalla y título del tema en el detalle.
+- **Title** (600, 16 px, 22 px; Instrument Sans): títulos de sección y de tarjeta.
+- **Body** (400, 14 px, 21 px): texto corrido, descripciones y guías.
+- **Control** (400–500, 14 px, 20 px): botones y campos.
+- **Fila** (`row-title` 500, 15 px, 20 px, y `row-meta` 400, 13 px, 18 px en `text-2`): título y artista de cada tema en la tabla; las demás celdas de dato van en mono a 13–14 px.
+- **Label** (600, 11,5 px, 16 px, +4 % de interletrado, MAYÚSCULAS): encabezados de la barra lateral y etiquetas pequeñas.
+- **Data** (Martian Mono 450 al 87,5 % de ancho, 14 px, 20 px, cifras tabulares y cero tachado): tonalidad, BPM, tiempos, energía y contadores.
 - **Data grande** (Martian Mono 600, 28 px, 32 px): BPM y tonalidad en los decks y en la cabecera del detalle.
 
 ### Named Rules
@@ -392,9 +403,9 @@ Tres bandas apiladas al estilo RGB de las cabinas: graves `wave-low`, medios `wa
 ```
 
 - **Reproductor inferior** (72 px, `surface-1`, `features/player/PlayerBar.tsx`): aparece al reproducir un tema desde la tabla (botón ▶ en la columna «#» al pasar el ratón, o Espacio en la fila enfocada) y se queda mientras se navega. Lleva carátula y título (clic = abrir el detalle), cue anterior · play/pausa · cue siguiente, la forma de onda mini (40 px, sin nombres de sección pero con su franja de color y los cues; clic = saltar) con el tiempo, y tonalidad, BPM y energía. Es el mismo reproductor que el del detalle: abrir el detalle del tema que suena no lo corta. Se oculta y se pausa en la sección Pro (Pro, Favoritos y Constructor: los decks y los favoritos suenan por su cuenta, y lo que quedara sonando no se podría parar) y en el detalle del propio tema; en el detalle de otro tema se reduce a una franja de 40 px «Sonando: título · artista» con pausa, «Ir al tema» y cerrar, para que en pantalla haya un solo transporte. La fila que suena lleva la barra violeta de 2 px y el ecualizador animado (§5.5).
-- **Barra lateral** de 240 px sobre `surface-1` (en ventana baja, una sombra marca lo que queda debajo y el elemento activo se desplaza a la vista; Exportar, Guías y Ajustes no cambian el interruptor Biblioteca | Pro); **panel deslizante** lateral de 420 px; **popover** de filtros de 380 px; **constructor de sets** con configuración de 360 px a la izquierda.
+- **Barra lateral** de 240 px sobre `surface-1` (en ventana baja, una sombra marca lo que queda debajo y el elemento activo se desplaza a la vista; Exportar, Guías y Ajustes no cambian el interruptor Biblioteca | Pro); **panel deslizante** lateral de 420 px; **barra de filtros** fija bajo la cabecera (§6.3), con popovers de 300–420 px; **constructor de sets** con configuración de 360 px a la izquierda.
 - **Escala de espacios:** 4 · 8 · 12 · 16 · 24 · 32 · 48.
-- **Densidad de tabla:** filas de 36 px (cómoda, con el artista debajo del título) o 28 px (compacta), conmutables en la cabecera. Tabla virtualizada para 100 000 filas.
+- **Densidad de tabla:** filas de 44 px (cómoda, con el artista debajo del título y carátula de 32 px) o 32 px (compacta), conmutables al final de la barra de filtros. Cabecera de columnas de 36 px en `surface-2` con las etiquetas en `text-2`; separadores entre filas en `border` al 60 %. Tabla virtualizada para 100 000 filas.
 - **Movimiento:** 150 ms *ease-out* en hovers (`--duration-hover`), 220 ms en paneles deslizantes (`--duration-panel`), curva `cubic-bezier(0.16, 1, 0.3, 1)`, sin rebotes. El cabezal y los medidores se mueven en tiempo real. Con «reducir movimiento», todas las duraciones pasan a 0.
 - **Micro-interacciones** (todas en `styles/index.css`):
   - **Pulsar:** todo botón habilitado se hunde 1 px mientras se mantiene pulsado, como una tecla de un equipo.
@@ -446,8 +457,8 @@ Botones y controles sobrios y táctiles, con la marca en los detalles; los compo
 - **Focus:** anillo de 2 px `primary` con 2 px de separación en todo elemento enfocable.
 
 ### Chips (§5.2–5.4)
-- **Chip de tonalidad:** píldora de 22 px, fondo = color de la tonalidad al 20 %, borde de 1 px al 60 %, texto en mono semibold mezclado con blanco (oscuro) o negro (claro) lo justo para AA. **Nunca solo color:** el texto de la tonalidad siempre está visible.
-  - **Baja confianza:** borde discontinuo + icono ⚠ a la derecha.
+- **Chip de tonalidad:** píldora **sólida** de 24 px y al menos 44 px de ancho (centrada, para que la columna quede alineada): fondo = color pleno de la tonalidad, texto en mono semibold `on-key`, igual en los dos temas, de modo que una lista larga se lee de un vistazo (renovación visual de 2026-12; antes era el color al 20 % con borde al 60 %). **Nunca solo color:** el texto de la tonalidad siempre está visible.
+  - **Baja confianza:** contorno discontinuo de 1,5 px en `text` alrededor de la píldora (separado 2 px) + icono ⚠ dentro, a la derecha.
   - **Editado a mano:** icono de lápiz.
   - Los dos estados son del chip, no de una pantalla: salen en la tabla, el detalle, el reproductor, el selector y los decks de Pro, la lista de ideas, los favoritos y el resumen de la cola (`keyStates` en `components/KeyChip.tsx`).
   - **Desplazado:** `8A → 10A` con flecha y etiqueta «+2 st» (`components/ShiftedKey.tsx`: el mismo en los decks, la lista de ideas y los favoritos).
@@ -469,7 +480,7 @@ Botones y controles sobrios y táctiles, con la marca en los detalles; los compo
 - **Búsqueda** con el atajo `⌘F` visible; **slider de rango** con dos asas (BPM, energía con la escala de color de fondo; la energía está implementada en `components/EnergyRange.tsx`, con los niveles dentro del rango encendidos y el resto al 25 %, y 1 y 10 significan «sin límite». El BPM sigue en dos campos numéricos porque pide precisión decimal); **interruptor** de 36 × 20 px (violeta encendido, `surface-3` apagado, pomo blanco de 16 px); **selector segmentado** sobre carril `bg` con la opción activa en `surface-3`; **stepper de semitonos** (− `+2` +); **selector de emoji**.
 
 ### Navigation (§5.7)
-- **Barra lateral** de 240 px en `surface-1`: logo arriba; conmutador grande **Biblioteca | Pro** (segmentado, Pro con un punto coral); secciones con título en `label` mayúsculas `text-3`; ítems de 30 px con icono de 20 px o **emoji**, contador en mono a la derecha; carpetas desplegables; playlists inteligentes con icono de varita.
+- **Barra lateral** de 240 px en `surface-1`: logo arriba; conmutador grande **Biblioteca | Pro** (segmentado, Pro con un punto coral); secciones con título en `label` mayúsculas `text-3`; bajo el conmutador, la tarjeta plegable **Rueda armónica** (`components/SidebarWheel.tsx`: `surface-2`, radio 10, título en `label`, rueda de 196 px a todo color en reposo; clic en una tonalidad = añadirla al filtro de la biblioteca con sus compatibles, o quitarla; refleja el filtro de tonalidad activo; se recuerda si está plegada y empieza plegada en ventana baja; solo en el espacio Biblioteca); ítems de 32 px con icono de 20 px o **emoji**, contador en mono de 12 px a la derecha; carpetas desplegables; playlists inteligentes con icono de varita.
 - **Estados:** reposo `text-2`; hover `surface-2` + `text`; activo `primary-soft` + `text`, con el icono en `primary-ink`.
 - Abajo: Guías, Ajustes y el estado del motor (punto verde «Motor listo»).
 
@@ -539,7 +550,8 @@ Referencia de cada pantalla, tal como se encargó en el brief de diseño. Las ma
 Pantalla limpia sobre `bg` con un gran halo aurora difuminado detrás del símbolo animado (la rueda gira despacio). Título "Bienvenido a Tonalia", lema, y una **zona de arrastre** enorme (borde discontinuo de 2 px, radio 14) "Arrastra aquí tu carpeta de música" + botón "Elegir carpeta…". Debajo, tres pasos ilustrados: *Analiza → Organiza → Mezcla en armonía*. Pie: "Gratis y de código abierto · Todo se procesa en tu ordenador".
 
 ### 6.2 Biblioteca (pantalla principal) ☀︎
-- Barra superior: título "Todos los temas" + recuento; búsqueda; botón "Filtros" (con contador de filtros activos); selector de notación con las cuatro de Ajustes, mostradas sobre F♯m para que sostenidos y bemoles se distingan (11A / 4m / F♯m / G♭m); conmutador de densidad; botón primario "Analizar".
+- Barra superior: título "Todos los temas" + recuento; búsqueda; Tags; botón primario "Añadir música".
+- **Barra de filtros** fija debajo (§6.3), con el selector de notación (las cuatro de Ajustes, mostradas sobre F♯m para que sostenidos y bemoles se distingan: 11A / 4m / F♯m / G♭m) y el conmutador de densidad al final, a la derecha.
 - Fila de **filtros activos** como chips eliminables: "Tonalidad: compatible con 8A ✕", "BPM 122–128 ✕", "Energía ≥ 6 ✕".
 - **Tabla** con columnas: ▶ (al hover), carátula 28 px, Título (+ artista debajo en `text-2` en modo cómodo), Tonalidad (chip), BPM, Energía (medidor), Cues (número + mini puntos de colores: uno por cue, en su color, `cueDots` del motor), Género, Duración, Estado, Añadido. Cabeceras ordenables con flecha.
 - Mostrar: 1 fila reproduciéndose, 1 seleccionada, 1 analizando al 64 %, 1 con baja confianza, 1 con error.
@@ -549,8 +561,10 @@ Pantalla limpia sobre `bg` con un gran halo aurora difuminado detrás del símbo
 - **Revisar calidad** cambia Cues y Estado por una columna «Problema» con chips ámbar que lo dicen escrito («Bitrate bajo · 128 kbps», «Clipping», «Muy bajo de volumen»); la descripción de cada chip dice qué hacer («… busca el tema en 320 kbps o sin pérdida»). Es una lista de tareas: Tonalia no puede arreglar el audio (lo dice una línea bajo la cabecera), así que cada fila acaba en ✓ «Marcar como revisado» (también en «Más acciones» para varios), con un aviso que lo deshace. Un tema revisado sale de la lista y se lee como analizado sin más, hasta que aparece un problema que no estaba (motor: `quality.review`, columna `analysis.quality_reviewed`).
 - Reproductor inferior activo.
 
-### 6.3 Biblioteca con filtros avanzados abiertos
-Popover anclado a "Filtros" (380 px): mini rueda armónica clicable para elegir tonalidad + interruptor "Incluir compatibles"; slider BPM con casilla "Incluir ×2 / ÷2"; slider de energía 1–10 con la escala de color de fondo; selector de géneros (chips multiselección); playlist; estado. Botones "Limpiar" y "Aplicar".
+### 6.3 Barra de filtros
+**Renovación visual de 2026-12** (`features/library/Filters.tsx`, `FilterBar`): los filtros dejan de esconderse tras un botón. Bajo la cabecera de toda lista de temas, una barra fija con un desplegable por filtro de uso diario: **Tonalidad · BPM · Energía · Género · Más filtros** (estado, calidad, playlist, historial y favoritos). Cada botón (30 px, `surface-3`, icono de 15 px y ▾) abre su propio popover con ese bloque del formulario (`FilterFields` con `sections`), y los cambios se aplican al momento (sin «Aplicar»). Con el filtro puesto, el botón pasa a `primary-soft` con borde `primary`, muestra su valor en lugar de solo el nombre («8A · compatibles», «122–128», «≥ 6», «Melodic House» o «2 géneros»; en Más filtros, un contador en píldora) y lleva pegado un ✕ que lo quita; por debajo de 1280 px el nombre se oculta y quedan icono y valor. Con algo activo aparecen «Restablecer» (ghost) y el botón de icono «Guardar como playlist inteligente». Sustituye a la fila de chips de filtros activos.
+
+Contenido del formulario completo (el editor de playlists inteligentes lo sigue usando entero; antes era un popover de 380 px anclado a "Filtros"): mini rueda armónica clicable para elegir tonalidad + interruptor "Incluir compatibles"; slider BPM con casilla "Incluir ×2 / ÷2"; slider de energía 1–10 con la escala de color de fondo; selector de géneros (chips multiselección); playlist; estado. Botones "Limpiar" y "Aplicar".
 - **Implementado:** en ventana baja la rueda mide 184 px para que Estado y Calidad quepan; si aun así queda contenido por debajo, una sombra sobre el borde (`components/ScrollArea.tsx`, token `scroll-shade`) lo indica y desaparece al llegar al final.
 
 ### 6.4 Análisis en curso
