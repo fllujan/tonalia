@@ -16,7 +16,8 @@ from typing import Any
 from ..audio_io import ANALYSIS_SAMPLE_RATE, decode, downmix
 from ..duplicates import compute as fingerprint
 from .energy import EnergyModel, detect_energy
-from .key import detect_key
+from .key import default_params, detect_key
+from .key_decision import KeyParams
 from .quality import analyze_quality, replaygain_db
 from .spectrogram import compute_spectrogram
 from .structure import detect_structure
@@ -26,7 +27,7 @@ from .waveform import compute_waveform
 
 # Bump when an algorithm changes in a way that alters results: the UI then offers to
 # re-analyze tracks analysed with an older version (SPEC §3, reproducibility).
-ANALYSIS_VERSION = "3.0"
+ANALYSIS_VERSION = "3.1"
 
 Stage = str
 Reporter = Callable[[Stage], None]
@@ -38,6 +39,8 @@ class AnalysisSettings:
     max_bpm: float = 180.0
     # The user's energy calibration when it is the active model (SPEC 12.2), else None.
     energy_params: dict[str, Any] | None = None
+    # The user's key calibration when it is the active model, else None.
+    key_params: dict[str, Any] | None = None
 
 
 def _key_dict(root: int, mode: str) -> dict[str, Any]:
@@ -68,7 +71,13 @@ def analyze_file(
     stereo = decode(Path(path), channels=2)
     audio = downmix(stereo)
     stage("key")
-    key = detect_key(audio, ANALYSIS_SAMPLE_RATE)
+    key = detect_key(
+        audio,
+        ANALYSIS_SAMPLE_RATE,
+        params=KeyParams.from_json(settings.key_params, default_params())
+        if settings.key_params
+        else None,
+    )
     stage("tempo")
     tempo = detect_tempo(
         audio,
@@ -104,6 +113,7 @@ def analyze_file(
         "key_mode": None,
         "key_confidence": None,
         "key_alternatives": None,
+        "key_evidence": None,
         "key_secondary_root": None,
         "key_secondary_mode": None,
         "key_secondary_start": None,
@@ -134,6 +144,8 @@ def analyze_file(
             key_confidence=key.confidence,
             key_alternatives=json.dumps([_key_dict(k.root, k.mode) for k in key.alternatives]),
             tuning_hz=key.tuning_hz,
+            # What the decision weighed: the personal key calibration decides again from it.
+            key_evidence=json.dumps(key.evidence.to_json()) if key.evidence else None,
         )
         if key.secondary is not None:
             row.update(

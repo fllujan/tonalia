@@ -23,6 +23,7 @@ reported as the secondary key.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from importlib import resources
 
@@ -41,7 +42,8 @@ from .chroma import (
     hpss,
     magnitude_spectrogram,
 )
-from .key_cnn import KeyCnn, combine, softmax
+from .key_cnn import KeyCnn, softmax
+from .key_decision import KeyEvidence, KeyParams, Window, decide
 
 # Major/minor templates (C = index 0). Published values:
 #   krumhansl — Krumhansl & Kessler (1982), "Cognitive Foundations of Musical Pitch";
@@ -117,6 +119,8 @@ class KeyResult:
     tuning_hz: float
     secondary: SecondaryKey | None = None
     scores: dict[str, float] = field(default_factory=dict, compare=False)
+    # What the decision weighed, kept so it can be decided again without the audio.
+    evidence: KeyEvidence | None = field(default=None, compare=False, repr=False)
 
 
 def _templates() -> dict[str, FloatArray]:
@@ -273,10 +277,27 @@ def key_from_chroma(chroma: FloatArray, weights: KeyWeights) -> tuple[Key, float
     return ALL_KEYS[winner], confidence
 
 
+def default_params(weights: KeyWeights | None = None, learned: bool = True) -> KeyParams:
+    """The shipped decision: ``key_weights.json``; a window majority of 0.6 with the
+    learned model (trained on whole tracks), 0.5 with the published profiles."""
+    weights = weights or KeyWeights.load()
+    return KeyParams(
+        cnn_weight=weights.cnn_weight,
+        majority=0.6 if learned else 0.5,
+        secondary_min_share=weights.secondary_min_share,
+    )
+
+
 def detect_key(
-    audio: npt.NDArray[np.floating], sr: int, weights: KeyWeights | None = None
+    audio: npt.NDArray[np.floating],
+    sr: int,
+    weights: KeyWeights | None = None,
+    params: KeyParams | None = None,
 ) -> KeyResult | None:
-    """Detect the key of mono ``audio``. Returns None when there is no tonal content."""
+    """Detect the key of mono ``audio``. Returns None when there is no tonal content.
+
+    ``params`` replaces the shipped decision (the personal key calibration); the network
+    and profile scores it weighs are returned as ``evidence`` either way."""
     weights = weights or KeyWeights.load()
     features = tonal_frames(audio, sr, weights.min_harmonic_ratio)
     if features is None:
@@ -300,31 +321,72 @@ def detect_key(
         learned = frame_features(features.harmonic, features.freqs, a4)
         frames, tonal = learned, features.loud.copy()
 
-    def decide(
-        chroma: FloatArray, start: int = 0, stop: int | None = None
-    ) -> tuple[int, float, FloatArray]:
-        if model is None:
-            winner, confidence, scores = _ensemble(chroma, weights)
-            if cnn_frames is None:
-                return winner, confidence, scores
-            p = softmax(scores * 10.0)  # profile correlations as a soft distribution
-        else:
-            p = model.probabilities(chroma)
-        if cnn_frames is not None:
-            # The network is the second opinion (SPEC 12.1): the decision combines both,
-            # and the confidence is high only when they agree.
-            p = combine(p, softmax(cnn_frames[start:stop].mean(axis=0)), weights.cnn_weight)
-        return int(np.argmax(p)), float(np.max(p)), p
-
     def pooled(mask: npt.NDArray[np.bool_], start: int = 0, stop: int | None = None) -> FloatArray:
         block = frames[start:stop]
         if model is None:
             return block[mask].mean(axis=0)  # type: ignore[no-any-return]
         return pool_features(block, mask)
 
-    winner, confidence, scores = decide(pooled(tonal))
+    if model is None and cnn_frames is None:
+        return _detect_with_profiles(frames, tonal, a4, weights, pooled)
 
-    # Windowed analysis: dominant key and key changes.
+    def profiles(chroma: FloatArray) -> FloatArray:
+        if model is None:
+            _, _, scores = _ensemble(chroma, weights)
+            return softmax(scores * 10.0)  # profile correlations as a soft distribution
+        return model.probabilities(chroma)
+
+    def network(start: int = 0, stop: int | None = None) -> FloatArray | None:
+        # The network is the second opinion (SPEC 12.1): the decision combines both,
+        # and the confidence is high only when they agree.
+        return None if cnn_frames is None else softmax(cnn_frames[start:stop].mean(axis=0))
+
+    # Windowed evidence: dominant key and key changes.
+    per_window = max(1, round(weights.window_seconds * ANALYSIS_SR / HOP))
+    windows = []
+    for start in range(0, len(frames), per_window):
+        mask = tonal[start : start + per_window]
+        if mask.sum() < max(3, per_window // 4):
+            continue
+        windows.append(
+            Window(
+                profiles=profiles(pooled(mask, start, start + per_window)),
+                cnn=network(start, start + per_window),
+                weight=float(mask.sum()),
+                start_sec=start * HOP / ANALYSIS_SR,
+            )
+        )
+    evidence = KeyEvidence(profiles=profiles(pooled(tonal)), cnn=network(), windows=tuple(windows))
+    decision = decide(evidence, params or default_params(weights, learned=model is not None))
+    secondary = (
+        SecondaryKey(decision.secondary[0], decision.secondary[1], decision.secondary[2])
+        if decision.secondary
+        else None
+    )
+    return KeyResult(
+        key=decision.key,
+        confidence=decision.confidence,
+        alternatives=decision.alternatives,
+        tuning_hz=round(a4, 2),
+        secondary=secondary,
+        scores={
+            format_key(k, "alphanumeric"): round(float(s), 4)
+            for k, s in zip(ALL_KEYS, decision.scores, strict=True)
+        },
+        evidence=evidence,
+    )
+
+
+def _detect_with_profiles(
+    frames: FloatArray,
+    tonal: npt.NDArray[np.bool_],
+    a4: float,
+    weights: KeyWeights,
+    pooled: Callable[..., FloatArray],
+) -> KeyResult:
+    """Published profiles only (no learned model and no network shipped): correlation
+    scores, no stored evidence."""
+    winner, confidence, scores = _ensemble(pooled(tonal), weights)
     per_window = max(1, round(weights.window_seconds * ANALYSIS_SR / HOP))
     shares = np.zeros(24)
     first_window_sec: dict[int, float] = {}
@@ -332,21 +394,16 @@ def detect_key(
         mask = tonal[start : start + per_window]
         if mask.sum() < max(3, per_window // 4):
             continue
-        w_winner, _, _ = decide(pooled(mask, start, start + per_window), start, start + per_window)
+        w_winner, _, _ = _ensemble(pooled(mask, start, start + per_window), weights)
         shares[w_winner] += mask.sum()
         first_window_sec.setdefault(w_winner, start * HOP / ANALYSIS_SR)
+    secondary = None
     if shares.sum() > 0:
         shares /= shares.sum()
         dominant = int(np.argmax(shares))
-        # The learned model is trained on whole tracks, so its global decision is only
-        # overridden by a clear window majority (e.g. a track that modulates).
-        majority = 0.5 if model is None else 0.6
-        if shares[dominant] >= majority - 1e-9 and dominant != winner:
+        if shares[dominant] >= 0.5 - 1e-9 and dominant != winner:
             winner = dominant
             confidence *= float(shares[dominant])
-
-    secondary = None
-    if shares.sum() > 0:
         rest = shares.copy()
         rest[winner] = 0.0
         candidate = int(np.argmax(rest))
@@ -354,7 +411,6 @@ def detect_key(
             secondary = SecondaryKey(
                 ALL_KEYS[candidate], first_window_sec[candidate], float(rest[candidate])
             )
-
     order = [int(i) for i in np.argsort(scores)[::-1] if int(i) != winner]
     return KeyResult(
         key=ALL_KEYS[winner],
