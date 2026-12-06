@@ -82,17 +82,15 @@ describe.each(THEMES)("%s theme contrast (WCAG AA)", (_, theme) => {
     expect(checked).toBe(2 + 8 + 5);
   });
 
-  it("the 24 key chips (text on its 20 % tint)", () => {
-    const share = parseFloat(theme.get("key-text-mix") ?? "") / 100;
-    const base = hex(theme.get("key-text-base"));
+  it("the 24 key chips (on-key text on the solid key colour)", () => {
+    const ink = color("on-key");
+    let checked = 0;
     for (const [name, value] of theme) {
       if (!/^color-key-\d+[ab]$/.test(name)) continue;
-      const key = hex(value);
-      for (const bg of [...SURFACES, "surface-3"]) {
-        const chip = mix(key, color(bg), 0.2);
-        expect(ratio(mix(key, base, share), chip), `${name} on ${bg}`).toBeGreaterThanOrEqual(AA);
-      }
+      expect(ratio(ink, hex(value)), name).toBeGreaterThanOrEqual(AA);
+      checked++;
     }
+    expect(checked).toBe(24);
   });
 });
 
