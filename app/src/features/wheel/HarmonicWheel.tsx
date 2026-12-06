@@ -192,7 +192,12 @@ export function HarmonicWheel({
               }}
               onKeyDown={(e) => onKeyDown(e, key)}
               className="group cursor-pointer outline-none"
-              style={{ "--seg": color, "--seg-fill": tone === "idle" && vivid ? "1" : FILL[tone] } as CSSProperties}
+              style={
+                {
+                  "--seg": color,
+                  "--seg-fill": tone === "idle" && vivid ? "1" : FILL[tone],
+                } as CSSProperties
+              }
             >
               <path
                 d={d}

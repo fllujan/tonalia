@@ -47,7 +47,9 @@ export function KeyChip({
       className={`inline-flex h-6 min-w-11 items-center justify-center gap-1 rounded-pill px-2.5 font-mono text-data font-semibold ${low ? "outline-dashed outline-[1.5px] outline-offset-2 outline-text" : ""}`}
     >
       {label}
-      {low && <TriangleAlert aria-label={t("key.lowConfidenceShort")} size={12} strokeWidth={2.25} />}
+      {low && (
+        <TriangleAlert aria-label={t("key.lowConfidenceShort")} size={12} strokeWidth={2.25} />
+      )}
       {edited && <Pencil aria-label={t("key.edited")} size={11} strokeWidth={2.25} />}
     </span>
   );

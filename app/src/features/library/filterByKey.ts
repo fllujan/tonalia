@@ -18,7 +18,11 @@ export function toggleKey(filter: TrackFilter, key: Key): TrackFilter {
   const keys = filter.keys ?? [];
   if (keys.some((k) => same(k, key))) {
     const rest = keys.filter((k) => !same(k, key));
-    return { ...filter, keys: rest, compatible: rest.length ? (filter.compatible ?? false) : false };
+    return {
+      ...filter,
+      keys: rest,
+      compatible: rest.length ? (filter.compatible ?? false) : false,
+    };
   }
   return {
     ...filter,

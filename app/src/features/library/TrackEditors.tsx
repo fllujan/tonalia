@@ -29,7 +29,9 @@ export function KeyEditor({
   return (
     <Popover anchor={anchor} label={t("edit.keyTitle")} onClose={onClose}>
       <div className="mb-2 text-label uppercase text-text-3">{t("edit.keyTitle")}</div>
-      {suggestion && <TagKeySuggestion musicalKey={suggestion} notation={notation} onUse={onSave} />}
+      {suggestion && (
+        <TagKeySuggestion musicalKey={suggestion} notation={notation} onUse={onSave} />
+      )}
       <KeyGrid current={current} notation={notation} onPick={onSave} />
       <div className="mt-3 flex justify-between gap-2">
         <button
