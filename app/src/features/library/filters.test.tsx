@@ -166,3 +166,21 @@ test("filter helpers list and drop conditions", () => {
     keys: [{ root: 9, mode: "minor" }], compatible: true, favorites: true,
   }); // prettier-ignore
 });
+
+it("filters by compatible keys from the sidebar wheel, and a second click clears it", async () => {
+  localStorage.removeItem("tonalia.sidebar.wheelOpen");
+  renderWithQuery(<App />);
+  await screen.findByText("Midnight Bloom");
+  const wheel = screen.getByRole("region", { name: "Rueda armónica" });
+  const am = within(wheel).getByRole("button", { name: /^8A / });
+  await userEvent.click(am);
+  expect(useLibraryStore.getState().filter).toEqual({
+    keys: [{ root: 9, mode: "minor" }],
+    compatible: true,
+  });
+  await waitFor(() =>
+    expect(titles()).toEqual(["Golden Hour Tide", "Midnight Bloom", "Neon Cathedral"]),
+  );
+  await userEvent.click(am);
+  expect(useLibraryStore.getState().filter.keys).toEqual([]);
+});

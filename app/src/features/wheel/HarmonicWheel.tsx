@@ -79,6 +79,7 @@ export function HarmonicWheel({
   size = VIEW,
   legend = false,
   highlightCompatibles = false,
+  vivid = false,
   label,
 }: {
   /** Reference key: highlighted with its compatibles (track detail, decks). */
@@ -93,6 +94,9 @@ export function HarmonicWheel({
   legend?: boolean;
   /** With `selected`: also light up the keys compatible with any selected one. */
   highlightCompatibles?: boolean;
+  /** At rest (nothing picked), show the colours in full instead of the quiet 55 %: the
+   * always-visible sidebar wheel is a map to read, not a control waiting for input. */
+  vivid?: boolean;
   label?: string;
 }) {
   const { t } = useTranslation();
@@ -188,7 +192,7 @@ export function HarmonicWheel({
               }}
               onKeyDown={(e) => onKeyDown(e, key)}
               className="group cursor-pointer outline-none"
-              style={{ "--seg": color, "--seg-fill": FILL[tone] } as CSSProperties}
+              style={{ "--seg": color, "--seg-fill": tone === "idle" && vivid ? "1" : FILL[tone] } as CSSProperties}
             >
               <path
                 d={d}

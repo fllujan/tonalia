@@ -2246,5 +2246,12 @@
     "close": "Close",
     "render": "Render…",
     "saveTitle": "Save the set as"
+  },
+  "sidebar": {
+    "wheel": {
+      "collapse": "Fold the wheel",
+      "expand": "Unfold the wheel",
+      "label": "Harmonic wheel: filter the library by key"
+    }
   }
 }

@@ -2246,5 +2246,12 @@
     "close": "Cerrar",
     "render": "Renderizar…",
     "saveTitle": "Guardar el set como"
+  },
+  "sidebar": {
+    "wheel": {
+      "collapse": "Plegar la rueda",
+      "expand": "Desplegar la rueda",
+      "label": "Rueda armónica: filtra la biblioteca por tonalidad"
+    }
   }
 }

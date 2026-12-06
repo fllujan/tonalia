@@ -27,6 +27,7 @@ import { PlaylistSections } from "../features/playlists/PlaylistSections";
 import { formatCount } from "../lib/format";
 import { Logo } from "./brand/Logo";
 import { ScrollArea } from "./ScrollArea";
+import { SidebarWheel } from "./SidebarWheel";
 
 const DOT: Record<EngineStatus, string> = {
   connecting: "bg-text-3",
@@ -139,6 +140,9 @@ export function Sidebar({ trackCount, engineStatus }: SidebarProps) {
           })}
         </div>
       </div>
+
+      {/* The wheel filters the library; the decks have their own. */}
+      {space === "library" && <SidebarWheel />}
 
       <nav ref={nav} className="flex min-h-0 flex-1 flex-col" aria-label={t("nav.library")}>
         <ScrollArea frameClassName="flex-1" className="min-h-0 flex-1 overflow-auto px-2 pb-3">

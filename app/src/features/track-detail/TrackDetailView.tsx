@@ -30,6 +30,7 @@ import { asBeatGrid, snapToBeat } from "../../lib/beats";
 import { fileStem, formatBpm, formatDuration, signedDb } from "../../lib/format";
 import { displayKey, makeKey } from "../../lib/keys";
 import type { Cue, TrackDetail } from "../../lib/rpc.types";
+import { compatibleWith } from "../library/filterByKey";
 import { useLibraryStore } from "../library/store";
 import { reanalyze } from "../library/api";
 import { describeFailure, errorMessage } from "../../lib/errors";
@@ -589,10 +590,7 @@ export function TrackDetailView({ trackId, onBack }: { trackId: number; onBack: 
                   notation={settings.notation}
                   legend
                   onPick={(picked) => {
-                    useLibraryStore.getState().setFilter({
-                      keys: [{ root: picked.root, mode: picked.mode }],
-                      compatible: true,
-                    });
+                    useLibraryStore.getState().setFilter(compatibleWith(picked));
                     useViewStore.getState().show("library");
                   }}
                 />
