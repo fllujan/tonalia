@@ -25,6 +25,7 @@ from typing import Any
 
 import xxhash
 
+from . import tag_keys
 from .analysis.vocals import vocal_kind
 from .cues import list_cues, list_segments
 from .db import Database
@@ -78,6 +79,7 @@ _SUMMARY_COLUMNS = (
 t.id, t.path, t.title, t.artist, t.album, t.genre, t.year, t.duration, t.format, t.bitrate,
 t.status, t.error, t.error_info, t.added_at, t.artwork_path,
 a.key_root, a.key_mode, a.key_confidence, a.bpm, a.energy, a.replaygain_db,
+t.tag_key_root, t.tag_key_mode,
 COALESCE(a.edited_fields, '[]') AS edited_fields,
 COALESCE(a.quality_flags, '[]') AS quality_flags,
 COALESCE(a.quality_reviewed, '[]') AS quality_reviewed,
@@ -110,6 +112,8 @@ def _row(row: sqlite3.Row) -> dict[str, Any]:
     data["quality_flags"] = json.loads(data.get("quality_flags") or "[]")
     data["quality_reviewed"] = json.loads(data.get("quality_reviewed") or "[]")
     data["cue_dots"] = json.loads(data.get("cue_dots") or "[]")
+    root, mode = data.pop("tag_key_root", None), data.pop("tag_key_mode", None)
+    data["tag_key"] = {"root": root, "mode": mode} if root is not None and mode else None
     info = data.get("error_info")
     data["error_info"] = json.loads(info) if info else None
     return data
@@ -308,6 +312,13 @@ class Library:
             "error_info": info,
             "search_text": search_text(key, meta),
             "display_title": display_title(path, meta.title),
+            # The key another program left in the tags (never Tonalia's own).
+            **tag_keys.columns(
+                tag_keys.from_fields(
+                    {"key": meta.key_tag, "comment": meta.comment},
+                    tag_keys.written_by_tonalia(self.conn, track_id) if track_id else frozenset(),
+                )
+            ),
         }
         if track_id is None:
             cols = ", ".join(values)

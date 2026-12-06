@@ -13,6 +13,7 @@ EXPECTED_COLUMNS = {
         "bitrate", "title", "artist", "album", "genre", "year", "label", "comment",
         "artwork_path", "added_at", "analyzed_at", "analysis_version", "status", "error",
         "error_info", "search_text", "display_title", "rating", "play_count",
+        "tag_key_root", "tag_key_mode", "tag_key_source",
     },
     "analysis": {
         "track_id", "key_root", "key_mode", "key_confidence", "key_alternatives", "bpm",
@@ -22,7 +23,7 @@ EXPECTED_COLUMNS = {
         "key_secondary_root", "key_secondary_mode", "key_secondary_start", "tuning_hz",
         "edited_fields", "cutoff_hz", "silence_start", "silence_end", "vocal_source",
         "quality_reviewed", "energy_blocks", "grid_source", "grid_locked", "beat_grid_auto",
-        "bpm_auto", "imported_fields",
+        "bpm_auto", "imported_fields", "key_evidence",
     },
     "segments": {"id", "track_id", "start_sec", "end_sec", "label", "energy"},
     "cues": {"id", "track_id", "slot", "position_sec", "label", "color", "source"},

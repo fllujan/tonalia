@@ -283,6 +283,9 @@ class TrackSummary(RpcModel):
     last_played: str | None = None
     # ReplayGain 2.0 track gain in dB (SPEC 13.6): what brings it to -18 LUFS.
     replaygain_db: float | None = None
+    # The key another program left in the file's tags (key tag or leading the comment),
+    # shown as a suggestion when the analysis is unsure. Never Tonalia's own.
+    tag_key: KeyRef | None = None
 
 
 class LibraryPage(RpcModel):
@@ -703,6 +706,18 @@ class EnergyImportParams(RpcModel):
 class EnergyImportResult(RpcModel):
     stored: int
     status: EnergyStatus
+
+
+# ---- personal key calibration ----
+
+
+class KeyTagsReadResult(RpcModel):
+    """Reading the key in every file's tags again (``keyPersonal.readTags``)."""
+
+    scanned: int
+    found: int  # tracks that now have a tag key
+    written_by_tonalia: int  # tracks whose only key in the tags was Tonalia's own
+    unreadable: int
 
 
 class TrackUpdateParams(RpcModel):
@@ -2161,6 +2176,7 @@ METHODS: dict[str, tuple[type[RpcModel] | None, type[RpcModel]]] = {
     "energy.revert": (None, EnergyRevertResult),
     "energy.importPreview": (EnergyImportPreviewParams, EnergyImportPreview),
     "energy.import": (EnergyImportParams, EnergyImportResult),
+    "keyPersonal.readTags": (None, KeyTagsReadResult),
     "cues.list": (TrackIdParams, CueList),
     "cues.set": (CueSetParams, Cue),
     "cues.delete": (CueSlotParams, CueDeleteResult),

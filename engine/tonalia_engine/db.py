@@ -522,6 +522,16 @@ UPDATE analysis SET replaygain_db = round(-18.0 - loudness_lufs, 2)
  WHERE loudness_lufs IS NOT NULL AND loudness_lufs > -70;
 """
 
+# Personal key calibration: the key the user's files already carry in their tags (another
+# program's, never Tonalia's own) and the evidence the analysis weighed, so the key can be
+# decided again with personal parameters without decoding the audio.
+_V24 = """
+ALTER TABLE tracks ADD COLUMN tag_key_root INTEGER CHECK (tag_key_root BETWEEN 0 AND 11);
+ALTER TABLE tracks ADD COLUMN tag_key_mode TEXT CHECK (tag_key_mode IN ('major', 'minor'));
+ALTER TABLE tracks ADD COLUMN tag_key_source TEXT CHECK (tag_key_source IN ('key_tag', 'comment'));
+ALTER TABLE analysis ADD COLUMN key_evidence TEXT;
+"""
+
 MIGRATIONS: list[Migration] = [
     Migration(1, _V1),
     Migration(2, _V2),
@@ -546,6 +556,7 @@ MIGRATIONS: list[Migration] = [
     Migration(21, _V21),
     Migration(22, _V22),
     Migration(23, _V23),
+    Migration(24, _V24),
 ]
 SCHEMA_VERSION = MIGRATIONS[-1].version
 

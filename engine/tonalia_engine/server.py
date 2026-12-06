@@ -18,6 +18,7 @@ from . import (
     energy_personal,
     playlist_builder,
     spectrograms,
+    tag_keys,
 )
 from . import cues as cues_mod
 from . import duplicates as duplicates_mod
@@ -125,6 +126,7 @@ from .rpc_schema import (
     JobCancelResult,
     JobStarted,
     JobStartedEvent,
+    KeyTagsReadResult,
     LibraryPage,
     LibraryQuery,
     LibraryStats,
@@ -450,6 +452,16 @@ def build_dispatcher(ctx: EngineContext) -> Dispatcher:
             ctx.db, [(i.track_id, i.rating) for i in p.items], p.overwrite
         )
         return EnergyImportResult(stored=stored, status=energy_status())
+
+    @d.method("keyPersonal.readTags")
+    def key_read_tags(_: Params) -> KeyTagsReadResult:
+        r = tag_keys.read_tags(ctx.db)
+        return KeyTagsReadResult(
+            scanned=r.scanned,
+            found=r.found,
+            written_by_tonalia=r.written_by_tonalia,
+            unreadable=r.unreadable,
+        )
 
     def invalid_on_value_error(action: Callable[[], T]) -> T:
         try:

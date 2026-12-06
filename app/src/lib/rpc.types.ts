@@ -160,6 +160,7 @@ export interface TrackSummary {
   qualityReviewed?: ("clipping" | "low_bitrate" | "fake_hq" | "quiet" | "silence_start" | "silence_end")[];
   replaygainDb?: number | null;
   status: "pending" | "analyzing" | "ready" | "error";
+  tagKey?: KeyRef | null;
   timesPlayed?: number;
   title: string | null;
   year: number | null;
@@ -170,6 +171,10 @@ export interface TrackSummary {
 export interface CueDot {
   color?: string | null;
   slot: number;
+}
+export interface KeyRef {
+  mode: "major" | "minor";
+  root: number;
 }
 export interface BuilderAlternatives {
   items: BuilderAlternative[];
@@ -830,6 +835,7 @@ export interface TrackDetail {
   silenceStart?: number | null;
   size: number | null;
   status: "pending" | "analyzing" | "ready" | "error";
+  tagKey?: KeyRef | null;
   timesPlayed?: number;
   title: string | null;
   truePeakDb?: number | null;
@@ -839,10 +845,6 @@ export interface TrackDetail {
   vocalSource?: ("heuristic" | "model" | "stems") | null;
   waveformPath?: string | null;
   year: number | null;
-}
-export interface KeyRef {
-  mode: "major" | "minor";
-  root: number;
 }
 /**
  * A memory cue or a loop: a place in the track that does not take a hot cue pad.
@@ -1018,6 +1020,15 @@ export interface KeyCount {
   count: number;
   mode: "major" | "minor";
   root: number;
+}
+/**
+ * Reading the key in every file's tags again (``keyPersonal.readTags``).
+ */
+export interface KeyTagsReadResult {
+  found: number;
+  scanned: number;
+  unreadable: number;
+  writtenByTonalia: number;
 }
 export interface LibraryPage {
   items: TrackSummary[];
@@ -1743,6 +1754,7 @@ export interface RpcMethods {
   "import.preview": { params: ImportOptions; result: JobStarted };
   "import.undo": { params: ImportUndoParams; result: ImportUndoResult };
   "job.cancel": { params: JobCancelParams; result: JobCancelResult };
+  "keyPersonal.readTags": { params: null; result: KeyTagsReadResult };
   "library.addPaths": { params: AddPathsParams; result: JobStarted };
   "library.genres": { params: null; result: GenreList };
   "library.get": { params: TrackIdParams; result: TrackDetail };

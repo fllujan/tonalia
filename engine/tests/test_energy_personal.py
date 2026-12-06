@@ -226,3 +226,11 @@ def test_import_reads_tags_but_not_tonalias_own(ctx: EngineContext, tmp_path: Pa
 def test_import_patterns_are_validated(ctx: EngineContext) -> None:
     error = call_error(ctx, "energy.importPreview", {"patterns": ["Energy"]})
     assert error["data"]["reason"] == "invalid_params"
+
+
+def test_finds_the_level_after_a_leading_key() -> None:
+    """Other programs write "7A - Energy 6": the key in front must not hide the level."""
+    regexes = energy_personal.compile_patterns(energy_personal.DEFAULT_PATTERNS)
+    assert energy_personal.find_level("7A - Energy 6", regexes) == 6
+    assert energy_personal.find_level("12B - Energy 10", regexes) == 10
+    assert energy_personal.find_level("8A - 5", regexes) is None
