@@ -646,7 +646,9 @@ describe("track detail", () => {
     expect(legend).toHaveTextContent("8BRelativa");
     await userEvent.click(within(wheel).getByRole("button", { name: /^9A \(menor\)/ }));
     expect(await screen.findByRole("heading", { name: "Todos los temas" })).toBeInTheDocument();
-    expect(screen.getByText("Tonalidad: compatible con 9A")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Tonalidad: compatible con 9A" }),
+    ).toBeInTheDocument();
     expect(calls).toContainEqual({
       method: "library.list",
       params: expect.objectContaining({

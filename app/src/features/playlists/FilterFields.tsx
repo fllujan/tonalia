@@ -32,17 +32,24 @@ function parseBpm(text: string): number | null {
   return text.trim() && Number.isFinite(value) && value > 0 ? value : null;
 }
 
+/** The blocks of the form; the library's filter bar opens one or a few at a time. */
+export type FilterSection = "key" | "bpm" | "energy" | "genres" | "more";
+const ALL_SECTIONS: readonly FilterSection[] = ["key", "bpm", "energy", "genres", "more"];
+
 export function FilterFields({
   value,
   onChange,
   notation,
   showPlaylist = false,
+  sections = ALL_SECTIONS,
 }: {
   value: TrackFilter;
   onChange: (next: TrackFilter) => void;
   notation: Notation;
   /** Offer "in playlist" (library filters; smart playlists build on it too). */
   showPlaylist?: boolean;
+  /** Which blocks to show (all by default: the smart playlist editor). */
+  sections?: readonly FilterSection[];
 }) {
   const { t } = useTranslation();
   // A short window keeps Estado and Calidad in view under a smaller wheel.
@@ -56,6 +63,7 @@ export function FilterFields({
   const keys: Key[] = (value.keys ?? []).map((k) => makeKey(k.root, k.mode));
   const chosenGenres = new Set((value.genres ?? []).map((g) => g.toLowerCase()));
   const set = (patch: Partial<TrackFilter>) => onChange({ ...value, ...patch });
+  const has = (section: FilterSection) => sections.includes(section);
 
   const toggleKey = (key: Key) => {
     const present = keys.some((k) => k.root === key.root && k.mode === key.mode);
@@ -74,60 +82,68 @@ export function FilterFields({
 
   return (
     <div className="flex flex-col gap-5 short:gap-4">
-      <Field label={t("filters.key")}>
-        <div className="self-center">
-          <HarmonicWheel
-            current={null}
-            selected={keys}
-            notation={notation}
-            onPick={toggleKey}
-            size={short ? 184 : 240}
-            highlightCompatibles={value.compatible ?? false}
-            label={t("filters.key")}
-          />
-        </div>
-        <Switch
-          checked={value.compatible ?? false}
-          onChange={(compatible) => set({ compatible })}
-          label={t("filters.compatible")}
-          disabled={keys.length === 0}
-        />
-      </Field>
-
-      <div className="grid grid-cols-2 gap-5">
-        <Field label={t("filters.bpm")}>
-          <div className="flex items-center gap-2">
-            <input
-              inputMode="decimal"
-              aria-label={t("filters.bpmMin")}
-              placeholder={t("filters.min")}
-              defaultValue={value.bpmMin ?? ""}
-              onChange={(e) => set({ bpmMin: parseBpm(e.target.value) })}
-              className={`${INPUT} w-20`}
-            />
-            <span className="text-text-3">–</span>
-            <input
-              inputMode="decimal"
-              aria-label={t("filters.bpmMax")}
-              placeholder={t("filters.max")}
-              defaultValue={value.bpmMax ?? ""}
-              onChange={(e) => set({ bpmMax: parseBpm(e.target.value) })}
-              className={`${INPUT} w-20`}
+      {has("key") && (
+        <Field label={t("filters.key")}>
+          <div className="self-center">
+            <HarmonicWheel
+              current={null}
+              selected={keys}
+              notation={notation}
+              onPick={toggleKey}
+              size={short ? 184 : 240}
+              highlightCompatibles={value.compatible ?? false}
+              label={t("filters.key")}
             />
           </div>
           <Switch
-            checked={value.bpmHalfDouble ?? false}
-            onChange={(bpmHalfDouble) => set({ bpmHalfDouble })}
-            label={t("filters.halfDouble")}
+            checked={value.compatible ?? false}
+            onChange={(compatible) => set({ compatible })}
+            label={t("filters.compatible")}
+            disabled={keys.length === 0}
           />
         </Field>
+      )}
 
-        <Field label={t("filters.energy")}>
-          <EnergyRange value={value} onChange={set} className="w-full" />
-        </Field>
-      </div>
+      {(has("bpm") || has("energy")) && (
+        <div className={`grid gap-5 ${has("bpm") && has("energy") ? "grid-cols-2" : ""}`}>
+          {has("bpm") && (
+            <Field label={t("filters.bpm")}>
+              <div className="flex items-center gap-2">
+                <input
+                  inputMode="decimal"
+                  aria-label={t("filters.bpmMin")}
+                  placeholder={t("filters.min")}
+                  defaultValue={value.bpmMin ?? ""}
+                  onChange={(e) => set({ bpmMin: parseBpm(e.target.value) })}
+                  className={`${INPUT} w-20`}
+                />
+                <span className="text-text-3">–</span>
+                <input
+                  inputMode="decimal"
+                  aria-label={t("filters.bpmMax")}
+                  placeholder={t("filters.max")}
+                  defaultValue={value.bpmMax ?? ""}
+                  onChange={(e) => set({ bpmMax: parseBpm(e.target.value) })}
+                  className={`${INPUT} w-20`}
+                />
+              </div>
+              <Switch
+                checked={value.bpmHalfDouble ?? false}
+                onChange={(bpmHalfDouble) => set({ bpmHalfDouble })}
+                label={t("filters.halfDouble")}
+              />
+            </Field>
+          )}
 
-      {genres.length > 0 && (
+          {has("energy") && (
+            <Field label={t("filters.energy")}>
+              <EnergyRange value={value} onChange={set} className="w-full" />
+            </Field>
+          )}
+        </div>
+      )}
+
+      {has("genres") && genres.length > 0 && (
         <Field label={t("filters.genres")}>
           <div className="flex flex-wrap gap-1.5">
             {genres.map((g) => {
@@ -148,66 +164,74 @@ export function FilterFields({
         </Field>
       )}
 
-      <div className="grid grid-cols-2 gap-5">
-        <Field label={t("filters.status")}>
-          <select
-            aria-label={t("filters.status")}
-            value={value.statuses?.[0] ?? ""}
-            onChange={(e) => set({ statuses: e.target.value ? [e.target.value as Status] : [] })}
-            className={`${INPUT} w-full min-w-0 font-sans`}
-          >
-            <option value="">{t("filters.any")}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`filters.statuses.${s}`)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label={t("filters.quality")}>
-          <select
-            aria-label={t("filters.quality")}
-            value={value.qualityIssues == null ? "" : value.qualityIssues ? "issues" : "clean"}
-            onChange={(e) =>
-              set({ qualityIssues: e.target.value ? e.target.value === "issues" : null })
-            }
-            className={`${INPUT} w-full min-w-0 font-sans`}
-          >
-            <option value="">{t("filters.any")}</option>
-            <option value="issues">{t("filters.withIssues")}</option>
-            <option value="clean">{t("filters.withoutIssues")}</option>
-          </select>
-        </Field>
-      </div>
+      {has("more") && (
+        <>
+          <div className="grid grid-cols-2 gap-5">
+            <Field label={t("filters.status")}>
+              <select
+                aria-label={t("filters.status")}
+                value={value.statuses?.[0] ?? ""}
+                onChange={(e) =>
+                  set({ statuses: e.target.value ? [e.target.value as Status] : [] })
+                }
+                className={`${INPUT} w-full min-w-0 font-sans`}
+              >
+                <option value="">{t("filters.any")}</option>
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`filters.statuses.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t("filters.quality")}>
+              <select
+                aria-label={t("filters.quality")}
+                value={value.qualityIssues == null ? "" : value.qualityIssues ? "issues" : "clean"}
+                onChange={(e) =>
+                  set({ qualityIssues: e.target.value ? e.target.value === "issues" : null })
+                }
+                className={`${INPUT} w-full min-w-0 font-sans`}
+              >
+                <option value="">{t("filters.any")}</option>
+                <option value="issues">{t("filters.withIssues")}</option>
+                <option value="clean">{t("filters.withoutIssues")}</option>
+              </select>
+            </Field>
+          </div>
 
-      {showPlaylist && (
-        <Field label={t("filters.playlist")}>
-          <select
-            aria-label={t("filters.playlist")}
-            value={value.playlistId ?? ""}
-            onChange={(e) => set({ playlistId: e.target.value ? Number(e.target.value) : null })}
-            className={`${INPUT} w-full min-w-0 font-sans`}
-          >
-            <option value="">{t("filters.any")}</option>
-            {playlists
-              .filter((p) => !p.isFolder && p.smart == null)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {"\u00a0\u00a0".repeat(depth(p.parentId))}
-                  {playlistLabel(p)}
-                </option>
-              ))}
-          </select>
-        </Field>
+          {showPlaylist && (
+            <Field label={t("filters.playlist")}>
+              <select
+                aria-label={t("filters.playlist")}
+                value={value.playlistId ?? ""}
+                onChange={(e) =>
+                  set({ playlistId: e.target.value ? Number(e.target.value) : null })
+                }
+                className={`${INPUT} w-full min-w-0 font-sans`}
+              >
+                <option value="">{t("filters.any")}</option>
+                {playlists
+                  .filter((p) => !p.isFolder && p.smart == null)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {"\u00a0\u00a0".repeat(depth(p.parentId))}
+                      {playlistLabel(p)}
+                    </option>
+                  ))}
+              </select>
+            </Field>
+          )}
+
+          <PlayedFields value={value} set={set} />
+
+          <Switch
+            checked={value.favorites ?? false}
+            onChange={(favorites) => set({ favorites })}
+            label={t("filters.favorites")}
+          />
+        </>
       )}
-
-      <PlayedFields value={value} set={set} />
-
-      <Switch
-        checked={value.favorites ?? false}
-        onChange={(favorites) => set({ favorites })}
-        label={t("filters.favorites")}
-      />
     </div>
   );
 }

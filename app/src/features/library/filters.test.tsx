@@ -1,5 +1,5 @@
 // Advanced library filters (SPEC 2.14, DESIGN 6.2–6.3).
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../../App";
 import i18n from "../../i18n";
@@ -61,18 +61,22 @@ function titles(): string[] {
     .map((r) => r.querySelector(".font-medium")?.textContent ?? "");
 }
 
-async function openFilters() {
-  await userEvent.click(screen.getByRole("button", { name: /^Filtros/ }));
-  return screen.findByRole("dialog", { name: "Filtros avanzados" });
+async function openFilter(name: string) {
+  const bar = screen.getByRole("group", { name: "Filtros" });
+  await userEvent.click(within(bar).getByRole("button", { name }));
+  return screen.findByRole("dialog", { name });
 }
 
-test("filters by compatible keys from the popover and shows a removable chip", async () => {
+test("filters by compatible keys from the bar and shows the value on its button", async () => {
   renderWithQuery(<App />);
   await screen.findByText("5 temas");
-  const dialog = await openFilters();
+  const bar = screen.getByRole("group", { name: "Filtros" });
+  for (const name of ["Tonalidad", "BPM", "Energía", "Género", "Más filtros"])
+    expect(within(bar).getByRole("button", { name })).toBeInTheDocument();
+  const dialog = await openFilter("Tonalidad");
   await userEvent.click(within(dialog).getByRole("button", { name: "8A (menor)" }));
   await userEvent.click(within(dialog).getByRole("switch", { name: "Incluir compatibles" }));
-  await userEvent.click(within(dialog).getByRole("button", { name: "Aplicar" }));
+  await userEvent.keyboard("{Escape}");
 
   await waitFor(() =>
     expect(titles()).toEqual(["Golden Hour Tide", "Midnight Bloom", "Neon Cathedral"]),
@@ -80,38 +84,38 @@ test("filters by compatible keys from the popover and shows a removable chip", a
   expect(calls.at(-1)?.params).toMatchObject({
     filter: { keys: [{ root: 9, mode: "minor" }], compatible: true },
   });
-  expect(screen.getByRole("button", { name: "Filtros (1 activo)" })).toBeInTheDocument();
-  const chips = screen.getByRole("group", { name: "Filtros activos" });
-  expect(within(chips).getByText("Tonalidad: compatible con 8A")).toBeInTheDocument();
+  const key = within(bar).getByRole("button", { name: "Tonalidad: compatible con 8A" });
+  expect(key).toHaveTextContent("8A · compatibles");
+  expect(within(bar).getByRole("button", { name: "Restablecer" })).toBeInTheDocument();
 
   await userEvent.click(
-    within(chips).getByRole("button", { name: "Quitar filtro Tonalidad: compatible con 8A" }),
+    within(bar).getByRole("button", { name: "Quitar filtro Tonalidad: compatible con 8A" }),
   );
   await waitFor(() => expect(titles()).toHaveLength(5));
-  expect(screen.queryByRole("group", { name: "Filtros activos" })).not.toBeInTheDocument();
+  expect(within(bar).queryByRole("button", { name: "Restablecer" })).not.toBeInTheDocument();
 });
 
 test("BPM range with half/double and energy combine", async () => {
   renderWithQuery(<App />);
   await screen.findByText("5 temas");
-  const dialog = await openFilters();
-  await userEvent.type(within(dialog).getByRole("textbox", { name: "BPM mínimo" }), "170");
-  await userEvent.type(within(dialog).getByRole("textbox", { name: "BPM máximo" }), "176");
-  await userEvent.click(within(dialog).getByRole("switch", { name: "Incluir ×2 / ÷2" }));
-  await userEvent.click(within(dialog).getByRole("button", { name: "Aplicar" }));
+  const bpm = await openFilter("BPM");
+  await userEvent.type(within(bpm).getByRole("textbox", { name: "BPM mínimo" }), "170");
+  await userEvent.type(within(bpm).getByRole("textbox", { name: "BPM máximo" }), "176");
+  await userEvent.click(within(bpm).getByRole("switch", { name: "Incluir ×2 / ÷2" }));
+  await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(titles()).toEqual(["Cobalt Rain", "Paper Satellites"]));
-  expect(screen.getByText("BPM 170–176 · ×2 / ÷2")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "BPM 170–176 · ×2 / ÷2" })).toBeInTheDocument();
 
-  const again = await openFilters();
-  fireEvent.change(within(again).getByRole("slider", { name: "Energía mínima" }), {
+  const energy = await openFilter("Energía");
+  fireEvent.change(within(energy).getByRole("slider", { name: "Energía mínima" }), {
     target: { value: "6" },
   });
-  await userEvent.click(within(again).getByRole("button", { name: "Aplicar" }));
+  await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(titles()).toEqual(["Cobalt Rain"]));
-  expect(screen.getByText("Energía ≥ 6")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Energía ≥ 6" })).toHaveTextContent("≥ 6");
 });
 
-test("no matches offers to clear the filters; Clear empties the draft", async () => {
+test("no matches offers to clear the filters; Reset empties them", async () => {
   useLibraryStore.setState({ filter: { genres: ["Reggaeton"] } });
   renderWithQuery(<App />);
   expect(await screen.findByText("Ningún tema coincide")).toBeInTheDocument();
@@ -120,11 +124,8 @@ test("no matches offers to clear the filters; Clear empties the draft", async ()
   await userEvent.click(clear);
   await waitFor(() => expect(titles()).toHaveLength(5));
 
-  useLibraryStore.setState({ filter: { energyMin: 8 } });
-  const dialog = await openFilters();
-  await userEvent.click(within(dialog).getByRole("button", { name: "Limpiar" }));
-  expect(within(dialog).getByRole("slider", { name: "Energía mínima" })).toHaveValue("1");
-  await userEvent.click(within(dialog).getByRole("button", { name: "Aplicar" }));
+  act(() => useLibraryStore.setState({ filter: { energyMin: 8 } }));
+  await userEvent.click(screen.getByRole("button", { name: "Restablecer" }));
   expect(useLibraryStore.getState().filter).toEqual({});
 });
 
@@ -132,14 +133,16 @@ test("filters by playlist and saves the filters as a smart playlist", async () =
   const set = addPlaylist("Peak time", { emoji: "🔥" }, [3, 4]);
   renderWithQuery(<App />);
   await screen.findByText("5 temas");
-  const dialog = await openFilters();
+  const dialog = await openFilter("Más filtros");
   await userEvent.selectOptions(
     within(dialog).getByRole("combobox", { name: "Playlist" }),
     String(set.id),
   );
-  await userEvent.click(within(dialog).getByRole("button", { name: "Aplicar" }));
+  await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(titles()).toEqual(["Cobalt Rain", "Neon Cathedral"]));
-  expect(screen.getByText("Playlist: Peak time")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Más filtros: Playlist: Peak time" }),
+  ).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "Guardar como playlist inteligente" }));
   const smart = await screen.findByRole("dialog", { name: "Nueva playlist inteligente" });

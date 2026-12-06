@@ -49,7 +49,7 @@ import { errorMessage } from "../../lib/errors";
 import { useToastStore } from "../toast/toastStore";
 import { useAnalysisStore } from "./analysisStore";
 import { useImportStore } from "./importStore";
-import { ActiveFilters, FiltersButton } from "./Filters";
+import { FilterBar } from "./Filters";
 import { JobBar } from "./JobBar";
 import { ROW_HEIGHT, TABLE_HEADER, useLibraryStore } from "./store";
 import { SelectionBar } from "./SelectionBar";
@@ -376,10 +376,6 @@ export function LibraryView({
           </button>
         )}
         <SearchBox />
-        <FiltersButton />
-        {/* The queue shows no keys (only what is left to analyse): no notation to switch. */}
-        {scope !== "queue" && <NotationToggle />}
-        <DensityToggle />
         {/* Tracks still to analyse have no results to write. */}
         {scope !== "queue" && (
           <button
@@ -411,7 +407,11 @@ export function LibraryView({
           </button>
         )}
       </header>
-      <ActiveFilters />
+      <FilterBar>
+        {/* The queue shows no keys (only what is left to analyse): no notation to switch. */}
+        {scope !== "queue" && <NotationToggle />}
+        <DensityToggle />
+      </FilterBar>
       <ImportBar />
       {scope === "queue" ? <QueueProgress /> : <AnalysisBar />}
       {scope === "review" && total > 0 && (

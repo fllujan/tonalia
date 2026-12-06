@@ -1,7 +1,17 @@
-// Advanced filters (SPEC 2.14, DESIGN 6.2–6.3): a popover anchored to "Filters" and a
-// row of removable chips for the active conditions.
-import { SlidersHorizontal, WandSparkles, X } from "lucide-react";
-import { useState } from "react";
+// Advanced filters (SPEC 2.14, DESIGN 6.2–6.3): a bar of dropdowns under the library
+// header, one per everyday filter, each with its value and a button to take it off.
+import {
+  Activity,
+  ChevronDown,
+  CircleDot,
+  Layers,
+  type LucideIcon,
+  SignalHigh,
+  SlidersHorizontal,
+  WandSparkles,
+  X,
+} from "lucide-react";
+import { type ReactNode, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Popover } from "../../components/Popover";
@@ -9,94 +19,219 @@ import { ScrollArea } from "../../components/ScrollArea";
 import { displayKey, makeKey, type Notation } from "../../lib/keys";
 import type { TrackFilter } from "../../lib/rpc.types";
 import { usePlaylistTree } from "../playlists/api";
-import {
-  activeConditions,
-  type FilterCondition,
-  hasConditions,
-  withoutCondition,
-} from "../playlists/filter";
-import { FilterFields } from "../playlists/FilterFields";
+import { activeConditions, type FilterCondition, withoutCondition } from "../playlists/filter";
+import { type FilterSection, FilterFields } from "../playlists/FilterFields";
 import { SmartPlaylistDialog } from "../playlists/SmartPlaylistDialog";
 import { useSettings } from "../settings/api";
+import { useGenres } from "./api";
 import { useLibraryStore } from "./store";
 
-export function FiltersButton() {
+type BarSection = Exclude<FilterSection, "more"> | "more";
+
+/** The conditions each button of the bar owns ("more" takes everything else). */
+const OWNED: Record<BarSection, readonly FilterCondition[]> = {
+  key: ["keys"],
+  bpm: ["bpm"],
+  energy: ["energy"],
+  genres: ["genres"],
+  more: ["statuses", "qualityIssues", "favorites", "playlistId", "played", "minPlays"],
+};
+
+const ICONS: Record<BarSection, LucideIcon> = {
+  key: CircleDot,
+  bpm: Activity,
+  energy: SignalHigh,
+  genres: Layers,
+  more: SlidersHorizontal,
+};
+
+const LABELS: Record<BarSection, string> = {
+  key: "filters.key",
+  bpm: "filters.bpm",
+  energy: "filters.energy",
+  genres: "filters.genre",
+  more: "filters.more",
+};
+
+/** The short value a button shows once its filter is on ("8A · compatibles", "122–128"). */
+function shortValue(
+  section: BarSection,
+  f: TrackFilter,
+  notation: Notation,
+  t: TFunction,
+  conditions: readonly FilterCondition[],
+): string {
+  switch (section) {
+    case "key": {
+      const keys = (f.keys ?? []).map((k) => displayKey(makeKey(k.root, k.mode), notation));
+      const shown =
+        keys.length > 2 ? `${keys.slice(0, 2).join(", ")} +${keys.length - 2}` : keys.join(", ");
+      return f.compatible ? t("filters.short.compatible", { keys: shown }) : shown;
+    }
+    case "bpm":
+      return bpmRange(f) + (f.bpmHalfDouble ? " · ×2" : "");
+    case "energy":
+      return energyRange(f);
+    case "genres": {
+      const genres = f.genres ?? [];
+      return genres.length === 1
+        ? (genres[0] ?? "")
+        : t("filters.short.genres", { count: genres.length });
+    }
+    case "more":
+      return String(conditions.length);
+  }
+}
+
+/**
+ * The filter bar (DESIGN 6.2–6.3, visual refresh 2026-12): one dropdown per everyday
+ * filter, always in view under the header, each showing its value once it is on, plus
+ * "More filters" for the rest. Changes apply as they are made.
+ */
+export function FilterBar({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   const { notation } = useSettings();
   const filter = useLibraryStore((s) => s.filter);
   const setFilter = useLibraryStore((s) => s.setFilter);
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [draft, setDraft] = useState<TrackFilter>({});
-  const [generation, setGeneration] = useState(0);
-  const count = activeConditions(filter).length;
-  const label = count ? t("filters.buttonCount", { count }) : t("filters.button");
+  const genres = useGenres();
+  const playlists = usePlaylistTree();
+  const [open, setOpen] = useState<{ section: BarSection; anchor: HTMLElement } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const active = activeConditions(filter);
+  const playlistName = (id: number) => playlists.find((p) => p.id === id)?.name ?? "—";
 
   return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-label={label}
-        onClick={(e) => {
-          setDraft(filter);
-          setAnchor(e.currentTarget);
-        }}
-        className={`flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-3 transition-colors duration-hover ${count ? "border-primary bg-primary-soft text-text" : "border-border bg-surface-3 text-text hover:border-border-strong"}`}
-      >
-        <SlidersHorizontal size={16} strokeWidth={1.5} />
-        {/* With filters on, narrow windows keep the icon and the count (the title has
-            priority); the accessible name still says "Filtros". */}
-        <span className={count ? "hidden xl:inline" : undefined}>{t("filters.button")}</span>
-        {count > 0 && (
-          <span className="grid h-[18px] min-w-[18px] place-items-center rounded-pill bg-primary px-1 font-mono text-[11px] text-white">
-            {count}
-          </span>
-        )}
-      </button>
-      {anchor && (
-        <Popover anchor={anchor} label={t("filters.title")} onClose={() => setAnchor(null)}>
-          {/* As tall as the window below the header allows: Estado and Calidad only scroll
-              when the window is short (the short: wheel shrinks first). */}
-          <form
-            className="flex max-h-[calc(100vh-112px)] w-[420px] flex-col"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setFilter(draft);
-              setAnchor(null);
-            }}
-          >
-            <ScrollArea frameClassName="-mx-3 -mt-3" className="min-h-0 overflow-auto p-3">
-              <FilterFields
-                key={generation}
-                value={draft}
-                onChange={setDraft}
-                notation={notation}
-                showPlaylist
+    <div
+      role="group"
+      aria-label={t("filters.bar")}
+      className="flex shrink-0 items-center gap-2 border-b border-border px-5 py-2.5"
+    >
+      {(Object.keys(OWNED) as BarSection[]).map((section) => {
+        const Icon = ICONS[section];
+        const owned = active.filter((c) => OWNED[section].includes(c));
+        const on = owned.length > 0;
+        const label = t(LABELS[section]);
+        const value = on ? shortValue(section, filter, notation, t, owned) : null;
+        const described = owned.map((c) => chipLabel(c, filter, notation, t, playlistName));
+        const disabled = section === "genres" && genres.length === 0 && !on;
+        return (
+          <div key={section} className="flex shrink-0 items-center">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={open?.section === section}
+              aria-label={
+                value
+                  ? section === "more"
+                    ? `${label}: ${described.join(" · ")}`
+                    : described.join(" · ")
+                  : label
+              }
+              title={described.length ? described.join(" · ") : undefined}
+              disabled={disabled}
+              onClick={(e) => setOpen({ section, anchor: e.currentTarget })}
+              className={`flex h-[30px] items-center gap-1.5 whitespace-nowrap border px-2.5 transition-colors duration-hover disabled:opacity-40 ${on ? "rounded-l-sm border-primary bg-primary-soft text-text" : "rounded-sm border-border bg-surface-3 text-text-2 hover:border-border-strong hover:text-text"}`}
+            >
+              <Icon
+                aria-hidden
+                size={15}
+                strokeWidth={1.5}
+                className={on ? "text-primary-ink" : undefined}
               />
-            </ScrollArea>
-            <div className="-mx-3 -mb-3 flex justify-end gap-2 border-t border-border px-3 py-2.5">
+              {/* With a value on, narrow windows keep the icon and the value. */}
+              <span className={value ? "hidden xl:inline" : undefined}>{label}</span>
+              {value &&
+                (section === "more" ? (
+                  <span className="grid h-[18px] min-w-[18px] place-items-center rounded-pill bg-primary px-1 font-mono text-[11px] text-white">
+                    {value}
+                  </span>
+                ) : (
+                  <span
+                    className={
+                      section === "genres" ? "max-w-[140px] truncate" : "font-mono text-[13px]"
+                    }
+                  >
+                    {value}
+                  </span>
+                ))}
+              <ChevronDown aria-hidden size={14} strokeWidth={1.5} className="text-text-3" />
+            </button>
+            {on && (
               <button
                 type="button"
-                onClick={() => {
-                  setDraft({});
-                  setGeneration((g) => g + 1);
-                }}
-                className="mr-auto h-8 rounded-sm px-2 text-text-2 hover:bg-surface-3 hover:text-text"
+                aria-label={t("filters.remove", { label: described.join(" · ") })}
+                title={t("filters.remove", { label: described.join(" · ") })}
+                onClick={() => setFilter(owned.reduce((f, c) => withoutCondition(f, c), filter))}
+                className="grid h-[30px] w-7 place-items-center rounded-r-sm border border-l-0 border-primary bg-primary-soft text-text-2 transition-colors duration-hover hover:text-text"
               >
-                {t("filters.clear")}
+                <X size={13} strokeWidth={1.5} />
               </button>
-              <button
-                type="submit"
-                className="h-8 rounded-sm bg-primary px-3 font-semibold text-white hover:bg-primary-hover"
-              >
-                {t("filters.apply")}
-              </button>
-            </div>
-          </form>
+            )}
+          </div>
+        );
+      })}
+      {active.length > 0 && (
+        <>
+          <button
+            type="button"
+            onClick={() => setFilter({})}
+            className="h-[30px] shrink-0 whitespace-nowrap rounded-sm px-2 text-text-2 underline-offset-4 transition-colors duration-hover hover:bg-surface-2 hover:text-text hover:underline"
+          >
+            {t("filters.reset")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSaving(true)}
+            aria-label={t("filters.saveSmart")}
+            title={t("filters.saveSmart")}
+            className="grid size-[30px] shrink-0 place-items-center rounded-sm text-text-2 transition-colors duration-hover hover:bg-surface-2 hover:text-text"
+          >
+            <WandSparkles size={15} strokeWidth={1.5} />
+          </button>
+        </>
+      )}
+      <div className="ml-auto flex shrink-0 items-center gap-2">{children}</div>
+      {open && (
+        <Popover anchor={open.anchor} label={t(LABELS[open.section])} onClose={() => setOpen(null)}>
+          <ScrollArea
+            frameClassName="-m-3"
+            className={`max-h-[calc(100vh-140px)] overflow-auto p-4 ${open.section === "key" ? "w-[300px]" : open.section === "more" ? "w-[420px]" : "w-[340px]"}`}
+          >
+            <FilterFields
+              value={filter}
+              onChange={setFilter}
+              notation={notation}
+              showPlaylist
+              sections={[open.section]}
+            />
+          </ScrollArea>
         </Popover>
       )}
-    </>
+      {saving && <SmartPlaylistDialog initialFilter={filter} onClose={() => setSaving(false)} />}
+    </div>
   );
+}
+
+const decimal = (n: number) => String(Number(n.toFixed(2)));
+
+/** "122–128", "≥ 120" or "≤ 128". */
+function bpmRange(f: TrackFilter): string {
+  return f.bpmMin != null && f.bpmMax != null
+    ? `${decimal(f.bpmMin)}–${decimal(f.bpmMax)}`
+    : f.bpmMin != null
+      ? `≥ ${decimal(f.bpmMin)}`
+      : `≤ ${decimal(f.bpmMax ?? 0)}`;
+}
+
+/** "6", "4–7", "≥ 6" or "≤ 4". */
+function energyRange(f: TrackFilter): string {
+  return f.energyMin != null && f.energyMax != null
+    ? f.energyMin === f.energyMax
+      ? `${f.energyMin}`
+      : `${f.energyMin}–${f.energyMax}`
+    : f.energyMin != null
+      ? `≥ ${f.energyMin}`
+      : `≤ ${f.energyMax ?? 10}`;
 }
 
 function chipLabel(
@@ -106,7 +241,6 @@ function chipLabel(
   t: TFunction,
   playlistName: (id: number) => string,
 ): string {
-  const number = (n: number) => String(Number(n.toFixed(2)));
   switch (condition) {
     case "keys": {
       const keys = (f.keys ?? []).map((k) => displayKey(makeKey(k.root, k.mode), notation));
@@ -114,26 +248,10 @@ function chipLabel(
         keys: keys.join(", "),
       });
     }
-    case "bpm": {
-      const range =
-        f.bpmMin != null && f.bpmMax != null
-          ? `${number(f.bpmMin)}–${number(f.bpmMax)}`
-          : f.bpmMin != null
-            ? `≥ ${number(f.bpmMin)}`
-            : `≤ ${number(f.bpmMax ?? 0)}`;
-      return `BPM ${range}${f.bpmHalfDouble ? " · ×2 / ÷2" : ""}`;
-    }
-    case "energy": {
-      const range =
-        f.energyMin != null && f.energyMax != null
-          ? f.energyMin === f.energyMax
-            ? `${f.energyMin}`
-            : `${f.energyMin}–${f.energyMax}`
-          : f.energyMin != null
-            ? `≥ ${f.energyMin}`
-            : `≤ ${f.energyMax ?? 10}`;
-      return t("filters.chips.energy", { range });
-    }
+    case "bpm":
+      return `BPM ${bpmRange(f)}${f.bpmHalfDouble ? " · ×2 / ÷2" : ""}`;
+    case "energy":
+      return t("filters.chips.energy", { range: energyRange(f) });
     case "genres":
       return t("filters.chips.genres", { genres: (f.genres ?? []).join(", ") });
     case "statuses":
@@ -153,59 +271,4 @@ function chipLabel(
     case "minPlays":
       return t("filters.chips.minPlays", { count: f.minPlays ?? 0 });
   }
-}
-
-export function ActiveFilters() {
-  const { t } = useTranslation();
-  const { notation } = useSettings();
-  const filter = useLibraryStore((s) => s.filter);
-  const setFilter = useLibraryStore((s) => s.setFilter);
-  const playlists = usePlaylistTree();
-  const [saving, setSaving] = useState(false);
-  if (!hasConditions(filter)) return null;
-  const playlistName = (id: number) => playlists.find((p) => p.id === id)?.name ?? "—";
-
-  return (
-    <div
-      role="group"
-      aria-label={t("filters.active")}
-      className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-5 py-2"
-    >
-      {activeConditions(filter).map((condition) => {
-        const label = chipLabel(condition, filter, notation, t, playlistName);
-        return (
-          <span
-            key={condition}
-            className="flex h-7 items-center gap-1 rounded-pill border border-primary bg-primary-soft pl-3 pr-1 text-[12px] text-text"
-          >
-            {label}
-            <button
-              type="button"
-              aria-label={t("filters.remove", { label })}
-              onClick={() => setFilter(withoutCondition(filter, condition))}
-              className="hit-target relative grid size-5 place-items-center rounded-pill text-text-2 hover:bg-surface-3 hover:text-text"
-            >
-              <X size={12} strokeWidth={1.5} />
-            </button>
-          </span>
-        );
-      })}
-      <button
-        type="button"
-        onClick={() => setFilter({})}
-        className="h-7 rounded-sm px-2 text-[12px] text-text-2 hover:bg-surface-2 hover:text-text"
-      >
-        {t("filters.clearAll")}
-      </button>
-      <button
-        type="button"
-        onClick={() => setSaving(true)}
-        className="ml-auto flex h-7 items-center gap-1.5 rounded-sm px-2 text-[12px] text-text-2 hover:bg-surface-2 hover:text-text"
-      >
-        <WandSparkles size={14} strokeWidth={1.5} />
-        {t("filters.saveSmart")}
-      </button>
-      {saving && <SmartPlaylistDialog initialFilter={filter} onClose={() => setSaving(false)} />}
-    </div>
-  );
 }

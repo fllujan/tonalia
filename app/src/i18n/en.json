@@ -705,7 +705,16 @@
     "playedDays": "Days",
     "days": "days",
     "minPlays": "Played at least",
-    "anyCount": "Any"
+    "anyCount": "Any",
+    "genre": "Genre",
+    "more": "More filters",
+    "reset": "Reset",
+    "bar": "Filters",
+    "short": {
+      "compatible": "{{keys}} · compatible",
+      "genres_one": "{{count}} genre",
+      "genres_other": "{{count}} genres"
+    }
   },
   "watch": {
     "title": "Watched folders",

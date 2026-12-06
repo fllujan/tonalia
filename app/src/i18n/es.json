@@ -705,7 +705,16 @@
     "playedDays": "Días",
     "days": "días",
     "minPlays": "Tocado al menos",
-    "anyCount": "Cualquiera"
+    "anyCount": "Cualquiera",
+    "genre": "Género",
+    "more": "Más filtros",
+    "reset": "Restablecer",
+    "bar": "Filtros",
+    "short": {
+      "compatible": "{{keys}} · compatibles",
+      "genres_one": "{{count}} género",
+      "genres_other": "{{count}} géneros"
+    }
   },
   "watch": {
     "title": "Carpetas vigiladas",

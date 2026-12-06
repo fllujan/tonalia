@@ -75,7 +75,11 @@ describe("accessibility (axe, WCAG 2.1 AA)", { timeout: 30_000 }, () => {
     renderWithQuery(<App />);
     await screen.findByText("Midnight Bloom");
     expect(await violations()).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: /Filtros/ }));
+    const bar = screen.getByRole("group", { name: "Filtros" });
+    await userEvent.click(within(bar).getByRole("button", { name: "Tonalidad" }));
+    expect(await violations()).toEqual([]);
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(within(bar).getByRole("button", { name: "Más filtros" }));
     expect(await violations()).toEqual([]);
     await userEvent.keyboard("{Escape}");
     show("review");
