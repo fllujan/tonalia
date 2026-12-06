@@ -70,7 +70,8 @@ const PREVIEW_EXPORT_PATHS: Record<string, string> = {
   "export.engineDj": "/Users/dj/Music/Engine Library/Database2/m.db",
 };
 
-function makeTracks(count: number): TrackSummary[] {
+/** ``allReady`` (``?shots``): every track analysed, for the website screenshots. */
+function makeTracks(count: number, allReady = false): TrackSummary[] {
   return Array.from({ length: count }, (_, i) => {
     const [title, artist, genre, alnum, bpm] = SAMPLES[i % SAMPLES.length] as [
       string,
@@ -81,7 +82,13 @@ function makeTracks(count: number): TrackSummary[] {
     ];
     // No track starts "analyzing": the engine puts interrupted ones back to pending on
     // start (queue.recover_interrupted), so the Analyse count always matches the rows.
-    const status = i === 4 ? "error" : i === 2 || i === 5 ? "pending" : "ready";
+    const status = allReady
+      ? "ready"
+      : i === 4
+        ? "error"
+        : i === 2 || i === 5
+          ? "pending"
+          : "ready";
     const key = status === "ready" ? fromAlphanumeric(alnum) : null;
     const suffix = count > SAMPLES.length ? ` ${Math.floor(i / SAMPLES.length) + 1}` : "";
     // The low-bitrate track is a 128 kbps MP3; the rest are lossless at varied rates.
@@ -283,7 +290,9 @@ function sortValue(t: TrackSummary, sort: string): string | number {
 
 export function installBrowserPreview(): void {
   const params = new URLSearchParams(window.location.search);
-  let tracks = params.has("empty") ? [] : makeTracks(params.has("big") ? 12_480 : SAMPLES.length);
+  let tracks = params.has("empty")
+    ? []
+    : makeTracks(params.has("big") ? 12_480 : SAMPLES.length, params.has("shots"));
   const engineDown = params.has("down");
   const readyAt = params.has("slow") ? Date.now() + 8_000 : 0;
   let gpuState: "not_installed" | "active" | null = params.has("gpu") ? "not_installed" : null;
