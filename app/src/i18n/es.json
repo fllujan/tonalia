@@ -226,7 +226,10 @@
     "mode": {
       "major": "mayor",
       "minor": "menor"
-    }
+    },
+    "tagSays": "Tus tags dicen {{key}}",
+    "fromTags": "Según tus tags:",
+    "useTagKey": "Usar"
   },
   "edit": {
     "keyTitle": "Tonalidad",

@@ -2,13 +2,15 @@ import { Pencil, TriangleAlert } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { displayKey, type Key, type Notation } from "../lib/keys";
-import { keyColor, LOW_CONFIDENCE } from "../lib/keyStyle";
+import { keyColor, LOW_CONFIDENCE, tagKeySuggestion } from "../lib/keyStyle";
 
 interface KeyChipProps {
   musicalKey: Key;
   notation: Notation;
   confidence?: number | null;
   edited?: boolean;
+  /** The key the file's tags carry, when they disagree with an unsure analysis. */
+  tagKey?: Key | null;
 }
 
 /**
@@ -17,7 +19,13 @@ interface KeyChipProps {
  * written out, so it never relies on colour alone; low confidence adds a dashed outline
  * around the pill and a warning icon.
  */
-export function KeyChip({ musicalKey, notation, confidence, edited = false }: KeyChipProps) {
+export function KeyChip({
+  musicalKey,
+  notation,
+  confidence,
+  edited = false,
+  tagKey = null,
+}: KeyChipProps) {
   const { t } = useTranslation();
   const color = keyColor(musicalKey);
   const label = displayKey(musicalKey, notation);
@@ -30,6 +38,7 @@ export function KeyChip({ musicalKey, notation, confidence, edited = false }: Ke
   const details = [
     edited ? t("key.edited") : null,
     low ? t("key.lowConfidence", { percent: Math.round((confidence ?? 0) * 100) }) : null,
+    tagKey ? t("key.tagSays", { key: displayKey(tagKey, notation) }) : null,
   ].filter(Boolean);
   return (
     <span
@@ -47,11 +56,15 @@ export function KeyChip({ musicalKey, notation, confidence, edited = false }: Ke
 /** A track's key doubts and edits, to spread on its chip wherever the track shows
  * (DESIGN 5.2: the warning and the pencil belong to the chip, not to one screen). */
 export function keyStates(track: {
+  keyRoot?: number | null;
+  keyMode?: "major" | "minor" | null;
   keyConfidence?: number | null;
+  tagKey?: { root: number; mode: "major" | "minor" } | null;
   editedFields?: readonly string[] | null;
-}): { confidence: number | null; edited: boolean } {
+}): { confidence: number | null; edited: boolean; tagKey: Key | null } {
   return {
     confidence: track.keyConfidence ?? null,
     edited: track.editedFields?.includes("key") ?? false,
+    tagKey: tagKeySuggestion(track),
   };
 }

@@ -3,7 +3,7 @@
 // (click a key = library filtered to its compatibles), the verification piano and
 // quality chips.
 import { Artwork } from "../../components/Artwork";
-import { trackKey } from "../../lib/keyStyle";
+import { tagKeySuggestion, trackKey } from "../../lib/keyStyle";
 import {
   ArrowLeft,
   Check,
@@ -32,7 +32,7 @@ import { displayKey, makeKey } from "../../lib/keys";
 import type { Cue, TrackDetail } from "../../lib/rpc.types";
 import { compatibleWith } from "../library/filterByKey";
 import { useLibraryStore } from "../library/store";
-import { reanalyze } from "../library/api";
+import { reanalyze, useUpdateTrack } from "../library/api";
 import { describeFailure, errorMessage } from "../../lib/errors";
 import { useToastStore } from "../toast/toastStore";
 import { useSettings } from "../settings/api";
@@ -160,6 +160,7 @@ export function TrackDetailView({ trackId, onBack }: { trackId: number; onBack: 
   const waveform = useWaveform(track?.waveformPath);
   const player = usePlayer(track);
   const mutations = useCueMutations(trackId);
+  const updateTrack = useUpdateTrack();
   const storedGrid = useMemo(() => asBeatGrid(track?.beatGrid), [track?.beatGrid]);
   const duration = track?.duration ?? 0;
   // While the grid editor is open, the waveform, ruler and cue snapping follow its draft.
@@ -247,6 +248,7 @@ export function TrackDetailView({ trackId, onBack }: { trackId: number; onBack: 
   const title = track.title ?? fileStem(track.path);
   const key = track.keyRoot != null && track.keyMode ? makeKey(track.keyRoot, track.keyMode) : null;
   const edited = new Set(track.editedFields ?? []);
+  const tagKey = tagKeySuggestion(track);
   const meta = [track.album, track.year, track.label].filter(Boolean).join(" · ");
   const percent = (n: number) =>
     new Intl.NumberFormat(i18n.language, { style: "percent" }).format(n);
@@ -380,11 +382,25 @@ export function TrackDetailView({ trackId, onBack }: { trackId: number; onBack: 
                         notation={settings.notation}
                         confidence={track.keyConfidence}
                         edited={edited.has("key")}
+                        tagKey={tagKey}
                       />
                     </span>
                     {track.keyConfidence != null && (
                       <span className="text-[12px] text-text-2">
                         {t("detail.confidence", { value: percent(track.keyConfidence) })}
+                      </span>
+                    )}
+                    {tagKey && (
+                      <span className="flex items-center gap-1.5 text-[12px] text-text-2">
+                        {t("key.tagSays", { key: displayKey(tagKey, settings.notation) })}
+                        <span aria-hidden>·</span>
+                        <button
+                          type="button"
+                          onClick={() => updateTrack.mutate({ trackId: track.id, key: tagKey })}
+                          className="rounded-sm font-medium text-primary-ink underline-offset-2 hover:underline"
+                        >
+                          {t("key.useTagKey")}
+                        </button>
                       </span>
                     )}
                     {track.keyAlternatives && track.keyAlternatives.length > 0 && (

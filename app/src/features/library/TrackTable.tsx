@@ -1,7 +1,7 @@
 import { Artwork } from "../../components/Artwork";
 import { Popover } from "../../components/Popover";
 import { SpectrogramView } from "../quality/Spectrogram";
-import { trackKey } from "../../lib/keyStyle";
+import { tagKeySuggestion, trackKey } from "../../lib/keyStyle";
 import { useQueryClient } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -408,6 +408,7 @@ function Row({
               notation={settings.notation}
               confidence={track.keyConfidence}
               edited={edited.has("key")}
+              tagKey={tagKeySuggestion(track)}
             />
           ) : (
             <Placeholder />
@@ -824,6 +825,7 @@ export function TrackTable({
           anchor={editing.anchor}
           current={trackKey(editing.track)}
           notation={settings.notation}
+          suggestion={tagKeySuggestion(editing.track)}
           onClose={closeEditor}
           onSave={(key) => {
             update.mutate({ trackId: editing.track.id, key });

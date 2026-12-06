@@ -1,6 +1,7 @@
 // Manual key / BPM edits from the library table (SPEC 2.14: they prevail over analysis).
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { KeyChip } from "../../components/KeyChip";
 import { KeyGrid } from "../../components/KeyGrid";
 import { Popover } from "../../components/Popover";
 import type { Key, Notation } from "../../lib/keys";
@@ -11,14 +12,24 @@ interface KeyEditorProps {
   notation: Notation;
   onSave: (key: Key | null) => void;
   onClose: () => void;
+  /** The key the file's tags carry, offered first when the analysis is unsure. */
+  suggestion?: Key | null;
 }
 
 /** Key picker in a popover (table cells). */
-export function KeyEditor({ anchor, current, notation, onSave, onClose }: KeyEditorProps) {
+export function KeyEditor({
+  anchor,
+  current,
+  notation,
+  onSave,
+  onClose,
+  suggestion = null,
+}: KeyEditorProps) {
   const { t } = useTranslation();
   return (
     <Popover anchor={anchor} label={t("edit.keyTitle")} onClose={onClose}>
       <div className="mb-2 text-label uppercase text-text-3">{t("edit.keyTitle")}</div>
+      {suggestion && <TagKeySuggestion musicalKey={suggestion} notation={notation} onUse={onSave} />}
       <KeyGrid current={current} notation={notation} onPick={onSave} />
       <div className="mt-3 flex justify-between gap-2">
         <button
@@ -37,6 +48,32 @@ export function KeyEditor({ anchor, current, notation, onSave, onClose }: KeyEdi
         </button>
       </div>
     </Popover>
+  );
+}
+
+/** "Según tus tags: 9A · Usar" (the key another program left in the file). */
+export function TagKeySuggestion({
+  musicalKey,
+  notation,
+  onUse,
+}: {
+  musicalKey: Key;
+  notation: Notation;
+  onUse: (key: Key) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="mb-3 flex items-center gap-2 rounded-sm border border-border bg-surface-2 py-1.5 pl-2.5 pr-1.5">
+      <span className="text-control text-text-2">{t("key.fromTags")}</span>
+      <KeyChip musicalKey={musicalKey} notation={notation} />
+      <button
+        type="button"
+        onClick={() => onUse(musicalKey)}
+        className="ml-auto h-7 rounded-sm px-2 text-control font-medium text-primary-ink transition-colors duration-hover hover:bg-surface-3"
+      >
+        {t("key.useTagKey")}
+      </button>
+    </div>
   );
 }
 

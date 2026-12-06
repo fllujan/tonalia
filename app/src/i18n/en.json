@@ -226,7 +226,10 @@
     "mode": {
       "major": "major",
       "minor": "minor"
-    }
+    },
+    "tagSays": "Your tags say {{key}}",
+    "fromTags": "Your tags say:",
+    "useTagKey": "Use"
   },
   "edit": {
     "keyTitle": "Key",
