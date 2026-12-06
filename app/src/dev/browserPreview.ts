@@ -13,6 +13,7 @@ import { formatKey, fromAlphanumeric, makeKey } from "../lib/keys";
 import { createFakeBuilder } from "./fakeBuilder";
 import { fakeMixPoints } from "./fakeMix";
 import { createFakeEnergy } from "./fakeEnergy";
+import { createFakeKeyPersonal } from "./fakeKeyPersonal";
 import { createFakeGrid } from "./fakeGrid";
 import { createFakeCueReview } from "./fakeCueReview";
 import { createFakeDjImport } from "./fakeDjImport";
@@ -106,7 +107,15 @@ function makeTracks(count: number): TrackSummary[] {
       artworkPath: null,
       keyRoot: key?.root ?? null,
       keyMode: key?.mode ?? null,
-      keyConfidence: key ? (i === 3 ? 0.42 : 0.9) : null,
+      keyConfidence: key ? (i % 9 === 3 ? 0.42 : 0.9) : null,
+      // The key another program left in the tags: the same as ours, one step round the
+      // wheel on the unsure ones (to try the suggestion and the personal key card).
+      tagKey:
+        key && i % 7 !== 5
+          ? i % 9 === 3
+            ? { root: (key.root + 7) % 12, mode: key.mode }
+            : { root: key.root, mode: key.mode }
+          : null,
       bpm: key ? bpm : null,
       energy: status === "ready" ? ([7, 6, 8, 5, 9, 4, 6, 7, 8, 5][i % 10] ?? 6) : null,
       cueCount: status === "ready" ? 6 : 0,
@@ -470,6 +479,10 @@ export function installBrowserPreview(): void {
   const playlists = createFakePlaylists(() => tracks);
   const favorites = createFakeFavorites(() => tracks);
   const energy = createFakeEnergy(
+    () => tracks,
+    (update) => (tracks = update(tracks)),
+  );
+  const keyPersonal = createFakeKeyPersonal(
     () => tracks,
     (update) => (tracks = update(tracks)),
   );
@@ -1072,6 +1085,7 @@ export function installBrowserPreview(): void {
           if (method.startsWith("favorites.")) return favorites.call(method, p);
           if (method.startsWith("builder.")) return builder.call(method, p);
           if (method.startsWith("energy.")) return energy.call(method, p);
+          if (method.startsWith("keyPersonal.")) return keyPersonal.call(method, p);
           if (method.startsWith("grid.")) return grid.call(method, p);
           if (method.startsWith("cueReview.")) return cueReview.call(method, p);
           if (method === "import.preview" || method === "import.apply") {

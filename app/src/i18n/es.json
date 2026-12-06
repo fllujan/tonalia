@@ -2260,5 +2260,47 @@
       "expand": "Desplegar la rueda",
       "label": "Rueda armónica: filtra la biblioteca por tonalidad"
     }
+  },
+  "keyPersonal": {
+    "title": "Tonalidad personal",
+    "text": "Compara la tonalidad de Tonalia con la que ya llevan tus archivos en los tags y ajusta el análisis a ella. Todo se calcula en tu equipo.",
+    "none": "Ningún tema tiene todavía la tonalidad en los tags. Léela de tus archivos para comparar.",
+    "exact": "Coinciden",
+    "mirex": "Puntuación MIREX",
+    "mirexHelp": "Cuenta también las tonalidades vecinas: quinta 0,5 · relativa 0,3 · paralela 0,2",
+    "compared_one": "{{n}} tema comparado",
+    "compared_other": "{{n}} temas comparados",
+    "inCandidates": "la de tus tags está entre las 3 candidatas de Tonalia en el {{percent}}",
+    "confusions": {
+      "fifth": "Quinta",
+      "relative": "Relativa",
+      "parallel": "Paralela",
+      "other": "Otra"
+    },
+    "needsReanalysis_one": "{{n}} tema se analizó con una versión anterior: reanalízalo para incluirlo.",
+    "needsReanalysis_other": "{{n}} temas se analizaron con una versión anterior: reanalízalos para incluirlos.",
+    "protected_one": "{{n}} tema con la tonalidad editada a mano o importada no cuenta.",
+    "protected_other": "{{n}} temas con la tonalidad editada a mano o importada no cuentan.",
+    "readTags": "Leer tonalidad de los tags",
+    "reading": "Leyendo los tags…",
+    "readDone_one": "{{found}} de {{scanned}} tema tiene la tonalidad en los tags",
+    "readDone_other": "{{found}} de {{scanned}} temas tienen la tonalidad en los tags",
+    "calibrate": "Calibrar",
+    "calibrating": "Calibrando…",
+    "needMore": "Hacen falta {{needed}} temas comparados (hay {{count}})",
+    "result": {
+      "title": "Resultado de la calibración",
+      "mirex": "MIREX {{before}} → {{after}}",
+      "note_one": "Medido en {{n}} tema, cada uno con un ajuste que no lo había visto (validación cruzada).",
+      "note_other": "Medido en {{n}} temas, cada uno con un ajuste que no lo había visto (validación cruzada)."
+    },
+    "apply": "Aplicar a la biblioteca",
+    "untouched": "Las tonalidades editadas a mano o importadas no cambian.",
+    "noGain": "Con tus tags, la calibración no mejora el análisis por defecto: no hay nada que aplicar.",
+    "applied_one": "Calibración aplicada · {{n}} tema recalculado",
+    "applied_other": "Calibración aplicada · {{n}} temas recalculados",
+    "personal_one": "Usas tu calibración · coinciden {{before}} → {{after}} con {{n}} tema",
+    "personal_other": "Usas tu calibración · coinciden {{before}} → {{after}} con {{n}} temas",
+    "revert": "Volver al modelo por defecto"
   }
 }

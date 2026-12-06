@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { EnergyCard } from "../energy/EnergyCard";
+import { KeyPersonalCard } from "../key-personal/KeyPersonalCard";
 import { useTranslation } from "react-i18next";
 import { KeyChip } from "../../components/KeyChip";
 import { LANGUAGES, type Language, languageName, saveLanguage } from "../../i18n";
@@ -339,6 +340,7 @@ export function SettingsView({ theme, onThemeChange }: SettingsViewProps) {
               />
               <WorkersSetting settings={settings} save={update.mutate} />
               <EnergyCard />
+              <KeyPersonalCard />
             </div>
           )}
         </div>

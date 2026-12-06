@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 import { createFakeBuilder } from "../dev/fakeBuilder";
 import { fakeMixPoints } from "../dev/fakeMix";
 import { createFakeEnergy } from "../dev/fakeEnergy";
+import { createFakeKeyPersonal } from "../dev/fakeKeyPersonal";
 import { createFakeGrid } from "../dev/fakeGrid";
 import { createFakeCueReview } from "../dev/fakeCueReview";
 import { createFakeDjImport } from "../dev/fakeDjImport";
@@ -192,6 +193,12 @@ const newFakeEnergy = () =>
     (update) => (engine.tracks = update(engine.tracks)),
   );
 let fakeEnergy = newFakeEnergy();
+const newFakeKeyPersonal = () =>
+  createFakeKeyPersonal(
+    () => engine.tracks,
+    (update) => (engine.tracks = update(engine.tracks)),
+  );
+let fakeKeyPersonal = newFakeKeyPersonal();
 const newFakeGrid = () =>
   createFakeGrid({
     detail,
@@ -565,6 +572,8 @@ export async function invoke(cmd: string, args: { method: string; params: unknow
       if (args.method.startsWith("favorites.")) return fakeFavorites.call(args.method, args.params);
       if (args.method.startsWith("builder.")) return fakeBuilder.call(args.method, args.params);
       if (args.method.startsWith("energy.")) return fakeEnergy.call(args.method, args.params);
+      if (args.method.startsWith("keyPersonal."))
+        return fakeKeyPersonal.call(args.method, args.params);
       if (args.method.startsWith("grid.")) return fakeGrid.call(args.method, args.params);
       if (args.method.startsWith("cueReview.")) return fakeCueReview.call(args.method, args.params);
       if (
@@ -631,6 +640,7 @@ export function resetEngine() {
   fakePlaylists.reset();
   fakeFavorites.reset();
   fakeEnergy = newFakeEnergy();
+  fakeKeyPersonal = newFakeKeyPersonal();
   fakeGrid = newFakeGrid();
   fakeCueReview = newFakeCueReview();
   djImport = newFakeDjImport();

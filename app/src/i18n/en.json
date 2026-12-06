@@ -2260,5 +2260,47 @@
       "expand": "Unfold the wheel",
       "label": "Harmonic wheel: filter the library by key"
     }
+  },
+  "keyPersonal": {
+    "title": "Personal key",
+    "text": "Compare Tonalia's key with the key your files already carry in their tags, and tune the analysis to it. Everything is computed on your computer.",
+    "none": "No track has a key in its tags yet. Read it from your files to compare.",
+    "exact": "Agree",
+    "mirex": "MIREX score",
+    "mirexHelp": "Also counts neighbouring keys: fifth 0.5 · relative 0.3 · parallel 0.2",
+    "compared_one": "{{n}} track compared",
+    "compared_other": "{{n}} tracks compared",
+    "inCandidates": "your tags' key is among Tonalia's 3 candidates in {{percent}}",
+    "confusions": {
+      "fifth": "Fifth",
+      "relative": "Relative",
+      "parallel": "Parallel",
+      "other": "Other"
+    },
+    "needsReanalysis_one": "{{n}} track was analysed with an older version: reanalyse it to include it.",
+    "needsReanalysis_other": "{{n}} tracks were analysed with an older version: reanalyse them to include them.",
+    "protected_one": "{{n}} track with a key edited by hand or imported is left out.",
+    "protected_other": "{{n}} tracks with a key edited by hand or imported are left out.",
+    "readTags": "Read key from tags",
+    "reading": "Reading tags…",
+    "readDone_one": "{{found}} of {{scanned}} track has a key in its tags",
+    "readDone_other": "{{found}} of {{scanned}} tracks have a key in their tags",
+    "calibrate": "Calibrate",
+    "calibrating": "Calibrating…",
+    "needMore": "Needs {{needed}} compared tracks ({{count}} so far)",
+    "result": {
+      "title": "Calibration result",
+      "mirex": "MIREX {{before}} → {{after}}",
+      "note_one": "Measured on {{n}} track, each with a fit that had not seen it (cross-validation).",
+      "note_other": "Measured on {{n}} tracks, each with a fit that had not seen it (cross-validation)."
+    },
+    "apply": "Apply to the library",
+    "untouched": "Keys edited by hand or imported do not change.",
+    "noGain": "With your tags, the calibration does not improve the default analysis: nothing to apply.",
+    "applied_one": "Calibration applied · {{n}} track recomputed",
+    "applied_other": "Calibration applied · {{n}} tracks recomputed",
+    "personal_one": "Using your calibration · agreement {{before}} → {{after}} on {{n}} track",
+    "personal_other": "Using your calibration · agreement {{before}} → {{after}} on {{n}} tracks",
+    "revert": "Back to the default model"
   }
 }
