@@ -320,7 +320,7 @@ describe("library", () => {
     await screen.findByText("3 temas");
     await userEvent.click(screen.getByRole("radio", { name: "Filas compactas" }));
     expect(useLibraryStore.getState().density).toBe("compact");
-    expect(rowAt(1)).toHaveStyle({ height: "28px" });
+    expect(rowAt(1)).toHaveStyle({ height: "32px" });
   });
 
   it("renders in English", async () => {

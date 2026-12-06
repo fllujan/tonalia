@@ -14,9 +14,9 @@ export interface Column {
 
 export const COLUMNS: Column[] = [
   { id: "number", label: "number", width: 36 },
-  { id: "cover", label: "", width: 28 },
+  { id: "cover", label: "", width: 32 },
   { id: "title", label: "title", sort: "title", width: null },
-  { id: "key", label: "key", sort: "key", width: 84 },
+  { id: "key", label: "key", sort: "key", width: 92 },
   { id: "bpm", label: "bpm", sort: "bpm", width: 64 },
   { id: "energy", label: "energy", sort: "energy", width: 92 },
   { id: "cues", label: "cues", width: 80 },

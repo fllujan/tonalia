@@ -23,8 +23,8 @@
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
-    font-size: 13px;
-    line-height: 20px;
+    font-size: 14px;
+    line-height: 21px;
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible {

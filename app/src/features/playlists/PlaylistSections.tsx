@@ -56,7 +56,7 @@ function saveCollapsed(ids: Set<number>): void {
 }
 
 const ITEM =
-  "flex h-[30px] w-full min-w-0 items-center gap-2 rounded-sm pr-1 text-left transition-colors duration-hover";
+  "flex h-8 w-full min-w-0 items-center gap-2 rounded-sm pr-1 text-left transition-colors duration-hover";
 
 interface MenuItem {
   label: string;
@@ -399,7 +399,7 @@ export function PlaylistSections() {
               />
               <span className="min-w-0 flex-1 truncate">{node.name}</span>
               {!node.isFolder && (
-                <span className="font-mono text-[11px] text-text-3 tabular group-hover:invisible group-focus-within:invisible">
+                <span className="font-mono text-[12px] text-text-3 tabular group-hover:invisible group-focus-within:invisible">
                   {formatCount(node.trackCount, i18n.language)}
                 </span>
               )}

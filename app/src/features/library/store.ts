@@ -8,9 +8,9 @@ export type SortScope = "library" | "playlist";
 
 export type Density = "comfortable" | "compact";
 
-export const ROW_HEIGHT: Record<Density, number> = { comfortable: 36, compact: 28 };
-/** The table's column header (`h-8` in TrackTable). */
-export const TABLE_HEADER = 32;
+export const ROW_HEIGHT: Record<Density, number> = { comfortable: 44, compact: 32 };
+/** The table's column header (`h-9` in TrackTable). */
+export const TABLE_HEADER = 36;
 
 const DENSITY_KEY = "tonalia.library.density";
 const GAIN_KEY = "tonalia.library.gainColumn";

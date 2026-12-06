@@ -95,7 +95,7 @@ export function Sidebar({ trackCount, engineStatus }: SidebarProps) {
       ?.scrollIntoView?.({ block: "nearest" });
   }, [view]);
   const item = (active: boolean) =>
-    `group flex h-[30px] w-full items-center gap-2 rounded-sm px-2 text-left transition-colors duration-hover ${active ? "bg-primary-soft text-text" : "text-text-2 hover:bg-surface-2 hover:text-text"}`;
+    `group flex h-8 w-full items-center gap-2 rounded-sm px-2 text-left transition-colors duration-hover ${active ? "bg-primary-soft text-text" : "text-text-2 hover:bg-surface-2 hover:text-text"}`;
   const engineLabel =
     engineStatus === "connected"
       ? t("engine.ready")
@@ -153,7 +153,7 @@ export function Sidebar({ trackCount, engineStatus }: SidebarProps) {
           >
             <NavIcon icon={Music} active={view === "library"} />
             <span className="min-w-0 flex-1 truncate">{t("nav.allTracks")}</span>
-            <span className="font-mono text-[11px] text-text-3 tabular">
+            <span className="font-mono text-[12px] text-text-3 tabular">
               {formatCount(trackCount, i18n.language)}
             </span>
           </button>
@@ -165,7 +165,7 @@ export function Sidebar({ trackCount, engineStatus }: SidebarProps) {
           >
             <NavIcon icon={Hourglass} active={view === "queue"} />
             <span className="min-w-0 flex-1 truncate">{t("nav.analyze")}</span>
-            <span className="font-mono text-[11px] text-text-3 tabular">
+            <span className="font-mono text-[12px] text-text-3 tabular">
               {formatCount(queue.total, i18n.language)}
             </span>
           </button>
@@ -177,7 +177,7 @@ export function Sidebar({ trackCount, engineStatus }: SidebarProps) {
           >
             <NavIcon icon={Gauge} active={view === "review"} />
             <span className="min-w-0 flex-1 truncate">{t("nav.reviewQuality")}</span>
-            <span className="font-mono text-[11px] text-text-3 tabular">
+            <span className="font-mono text-[12px] text-text-3 tabular">
               {formatCount(review.total, i18n.language)}
             </span>
           </button>
@@ -189,7 +189,7 @@ export function Sidebar({ trackCount, engineStatus }: SidebarProps) {
           >
             <NavIcon icon={CopyCheck} active={view === "duplicates"} />
             <span className="min-w-0 flex-1 truncate">{t("nav.duplicates")}</span>
-            <span className="font-mono text-[11px] text-text-3 tabular">
+            <span className="font-mono text-[12px] text-text-3 tabular">
               {formatCount(duplicates, i18n.language)}
             </span>
           </button>
@@ -201,7 +201,7 @@ export function Sidebar({ trackCount, engineStatus }: SidebarProps) {
           >
             <NavIcon icon={History} active={view === "history" || view === "session"} />
             <span className="min-w-0 flex-1 truncate">{t("nav.history")}</span>
-            <span className="font-mono text-[11px] text-text-3 tabular">
+            <span className="font-mono text-[12px] text-text-3 tabular">
               {formatCount(sessions, i18n.language)}
             </span>
           </button>
@@ -218,7 +218,7 @@ export function Sidebar({ trackCount, engineStatus }: SidebarProps) {
           >
             <NavIcon icon={Star} active={view === "favorites"} />
             <span className="min-w-0 flex-1 truncate">{t("nav.favorites")}</span>
-            <span className="font-mono text-[11px] text-text-3 tabular">
+            <span className="font-mono text-[12px] text-text-3 tabular">
               {formatCount(favorites, i18n.language)}
             </span>
           </button>

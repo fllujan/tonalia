@@ -319,7 +319,7 @@ function PlayCell({ track, index, title }: { track: TrackSummary; index: number;
         {loaded ? (
           <EqualizerIcon playing={playing} />
         ) : (
-          <span className="font-mono text-[11px] text-text-3">{index + 1}</span>
+          <span className="font-mono text-[12px] text-text-3">{index + 1}</span>
         )}
       </span>
     </>
@@ -371,9 +371,9 @@ function Row({
         <Artwork
           path={track.artworkPath}
           musicalKey={trackKey(track)}
-          size={28}
+          size={comfortable ? 32 : 26}
           lazy
-          className="size-7 rounded-[4px]"
+          className={`${comfortable ? "size-8" : "size-[26px]"} rounded-[4px]`}
         />
       </div>
     ),
@@ -382,13 +382,13 @@ function Row({
         role="gridcell"
         className={`flex min-w-0 ${comfortable ? "flex-col" : "items-baseline gap-2"}`}
       >
-        <span className="truncate font-medium leading-[18px]" title={title}>
+        <span className="truncate text-row-title font-medium" title={title}>
           {title}
         </span>
         {failure ? (
           <FailureReason trackId={track.id} title={title} reason={failure} />
         ) : (
-          <span className="truncate text-[12px] leading-4 text-text-2" title={artist}>
+          <span className="truncate text-row-meta text-text-2" title={artist}>
             {artist}
           </span>
         )}
@@ -438,7 +438,7 @@ function Row({
     cues: (
       <span
         role="gridcell"
-        className="flex min-w-0 items-center gap-1.5 font-mono text-[12px] text-text-2"
+        className="flex min-w-0 items-center gap-1.5 font-mono text-[13px] text-text-2"
       >
         {track.cueCount || <Placeholder />}
         {track.cueDots && track.cueDots.length > 0 && (
@@ -460,7 +460,7 @@ function Row({
       </span>
     ),
     duration: (
-      <span role="gridcell" className="font-mono text-[12px] text-text-2 tabular">
+      <span role="gridcell" className="font-mono text-[13px] text-text-2 tabular">
         {formatDuration(track.duration)}
       </span>
     ),
@@ -479,22 +479,22 @@ function Row({
       </div>
     ),
     plays: (
-      <span role="gridcell" className="font-mono text-[12px] text-text-2 tabular">
+      <span role="gridcell" className="font-mono text-[13px] text-text-2 tabular">
         {track.timesPlayed ? formatCount(track.timesPlayed, i18n.language) : <Placeholder />}
       </span>
     ),
     gain: (
-      <span role="gridcell" className="font-mono text-[12px] text-text-2 tabular">
+      <span role="gridcell" className="font-mono text-[13px] text-text-2 tabular">
         {track.replaygainDb != null ? signedDb(track.replaygainDb, i18n.language) : <Placeholder />}
       </span>
     ),
     lastPlayed: (
-      <span role="gridcell" className="text-[12px] text-text-2">
+      <span role="gridcell" className="text-[13px] text-text-2">
         {track.lastPlayed ? formatDate(track.lastPlayed, i18n.language) : <Placeholder />}
       </span>
     ),
     added: (
-      <span role="gridcell" className="text-[12px] text-text-3">
+      <span role="gridcell" className="text-[13px] text-text-3">
         {formatDate(track.addedAt, i18n.language)}
       </span>
     ),
@@ -682,7 +682,7 @@ export function TrackTable({
     >
       <div
         role="row"
-        className="sticky top-0 z-10 grid h-8 items-center gap-3 border-b border-border bg-bg px-5"
+        className="sticky top-0 z-10 grid h-9 items-center gap-3 border-b border-border bg-surface-2 px-5"
         style={{ gridTemplateColumns: grid }}
       >
         {columns.map((column) => {
@@ -691,7 +691,7 @@ export function TrackTable({
           const label = col.label ? t(`library.columns.${col.label}`) : "";
           if (!col.sort) {
             return (
-              <span key={col.id} role="columnheader" className="text-label uppercase text-text-3">
+              <span key={col.id} role="columnheader" className="text-label uppercase text-text-2">
                 {label}
               </span>
             );
@@ -709,7 +709,7 @@ export function TrackTable({
                 type="button"
                 title={t("library.sortBy", { column: label })}
                 onClick={() => onSort(col.sort as SortColumn)}
-                className={`flex h-6 min-w-0 items-center gap-1 whitespace-nowrap text-left text-label uppercase transition-colors duration-hover hover:text-text ${active ? "text-text" : "text-text-3"}`}
+                className={`flex h-6 min-w-0 items-center gap-1 whitespace-nowrap text-left text-label uppercase transition-colors duration-hover hover:text-text ${active ? "text-text" : "text-text-2"}`}
               >
                 {label}
                 {active && <Arrow aria-hidden size={12} strokeWidth={1.5} />}
@@ -793,7 +793,7 @@ export function TrackTable({
               data-drop={
                 dropRow === item.index ? "before" : dropRow === item.index + 1 ? "after" : undefined
               }
-              className={`group absolute left-0 grid w-full items-center gap-3 border-b border-border px-5 outline-none ${dropRow === item.index ? "shadow-[inset_0_2px_0_var(--color-primary)]" : ""} ${dropRow === item.index + 1 ? "shadow-[inset_0_-2px_0_var(--color-primary)]" : ""} transition-colors duration-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${track && selectedSet.has(track.id) ? "bg-primary-row" : "hover:bg-surface-2"}`}
+              className={`group absolute left-0 grid w-full items-center gap-3 border-b border-border/60 px-5 outline-none ${dropRow === item.index ? "shadow-[inset_0_2px_0_var(--color-primary)]" : ""} ${dropRow === item.index + 1 ? "shadow-[inset_0_-2px_0_var(--color-primary)]" : ""} transition-colors duration-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${track && selectedSet.has(track.id) ? "bg-primary-row" : "hover:bg-surface-2"}`}
               style={{
                 gridTemplateColumns: grid,
                 height: rowHeight,

@@ -28,7 +28,7 @@ describe("visibleColumns", () => {
 
   it("builds a grid template with a flexible title", () => {
     expect(gridTemplate(visibleColumns(960))).toBe(
-      "36px 28px minmax(0,1fr) 84px 64px 92px 80px 112px 64px",
+      "36px 32px minmax(0,1fr) 92px 64px 92px 80px 112px 64px",
     );
   });
 
