@@ -55,6 +55,15 @@ La energía es una opinión: lo que para un DJ es un 7, para otro es un 6. Si qu
 
 Las energías que pusiste a mano no cambian. **Volver al modelo por defecto** deshace la calibración cuando quieras. Los temas analizados con una versión anterior de Tonalia necesitan un reanálisis para entrar en la calibración.
 
+### Tonalidad personal
+
+Cada programa de DJ decide la tonalidad a su manera, y en los temas dudosos dos programas pueden no coincidir (casi siempre en una tonalidad vecina: una quinta o la relativa). Si tus archivos ya llevan la tonalidad en los tags (escrita por otro programa o por ti, en el campo de tonalidad o al principio del comentario: «7A - Energy 6», «Am»), Tonalia la usa de dos formas, siempre en tu equipo:
+
+- **Sugerencia:** cuando la confianza del análisis es baja y tus tags dicen otra cosa, el chip lo indica («Tus tags dicen 9A») y, al pulsarlo, **Según tus tags: 9A · Usar** la aplica como edición a mano. En el detalle del tema aparece bajo la confianza. Tonalia nunca la cambia por su cuenta.
+- **Calibrar** (**Ajustes → Análisis → Tonalidad personal**): **Leer tonalidad de los tags** lee la tonalidad de todos tus archivos (sin analizar el audio) y la tarjeta muestra cuántas coinciden, la puntuación MIREX y en qué se diferencian (quinta, relativa, paralela, otra). Con **50 temas comparados**, **Calibrar** ajusta unos pocos parámetros del análisis a tus tags y enseña la coincidencia antes y después, medida en temas con los que no se ajustó. Si mejora, **Aplicar a la biblioteca** recalcula la tonalidad de todos los temas en segundos, sin volver a analizar el audio.
+
+Las tonalidades que pusiste a mano o importaste no cambian, y lo que escribió la propia Tonalia en los tags no cuenta como referencia. **Volver al modelo por defecto** deshace la calibración. Los temas analizados con una versión anterior a la 3.1 necesitan un reanálisis para entrar en la comparación.
+
 ### Revisar los cues automáticos
 
 **«Revisar cues»** mide cuántos cues automáticos caen en un cambio de sección real. Ábrelo desde la tarjeta **Revisión de cues** de Analizar (una tanda de 20 temas) o desde el detalle de un tema (solo ese tema). Cada cue suena 8 compases y contestas con una tecla:

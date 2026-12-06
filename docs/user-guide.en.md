@@ -55,6 +55,15 @@ Energy is an opinion: one DJ's 7 is another's 6. If you want Tonalia to measure 
 
 Energies you set by hand don't change. **Back to the default model** undoes the calibration at any time. Tracks analysed with an earlier version of Tonalia need re-analysing to join the calibration.
 
+### Personal key
+
+Every DJ program decides the key its own way, and on uncertain tracks two programs may disagree (nearly always on a neighbouring key: a fifth or the relative). If your files already carry a key in their tags (written by another program or by you, in the key field or at the start of the comment: “7A - Energy 6”, “Am”), Tonalia uses it in two ways, always on your computer:
+
+- **Suggestion:** when the analysis has low confidence and your tags say something else, the chip says so (“Your tags say 9A”) and, when you click it, **Your tags say: 9A · Use** applies it as a manual edit. In the track detail it appears under the confidence. Tonalia never changes it on its own.
+- **Calibrate** (**Settings → Analysis → Personal key**): **Read key from tags** reads the key from all your files (without analysing the audio) and the card shows how many agree, the MIREX score and how they differ (fifth, relative, parallel, other). With **50 compared tracks**, **Calibrate** fits a few parameters of the analysis to your tags and shows the agreement before and after, measured on tracks it wasn't fitted on. If it improves, **Apply to the library** recalculates the key of every track in seconds, without analysing the audio again.
+
+Keys you set by hand or imported don't change, and what Tonalia itself wrote in the tags doesn't count as a reference. **Back to the default model** undoes the calibration. Tracks analysed with a version before 3.1 need re-analysing to join the comparison.
+
 ### Reviewing the automatic cues
 
 **"Review cues"** measures how many automatic cues land on a real section change. Open it from the **Cue review** card in Analyse (a batch of 20 tracks) or from a track's detail (that track only). Each cue plays for 8 bars and you answer with a key:

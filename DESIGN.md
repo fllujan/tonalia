@@ -728,6 +728,13 @@ Dentro de Exportar (`features/export/ConvertPanel.tsx`): bajo los cinco destinos
 - **Pie fijo** (filo superior; lo de arriba se desplaza): durante el render, «Renderizando tema 3 de 7», el porcentaje en mono y la barra aurora (el único brillo del modal); al acabar, una tarjeta `surface-1` con «Set renderizado», «7 temas · 57:32 · −14,0 LUFS · pico −1,2 dBTP · con su lista de temas», los tramos bajados en `text-3`, la ruta en mono `text-3` y «Mostrar archivo» (también para MP3; la lista `.txt`/`.cue` está en la misma carpeta); luego «Cancelar»/«Cancelar render»/«Cerrar» y «Renderizar…» (el único primario).
 - Las opciones se recuerdan en este equipo; el estilo es el ajuste compartido.
 
+### 6.27 Tonalidad personal (calibración con los tags del usuario)
+Tarjeta en Ajustes → Análisis, bajo **Energía personal** y con su mismo marco (`features/key-personal/KeyPersonalCard.tsx`, icono de llave en `primary-ink`). Todo se calcula en el equipo; los programas de origen no se nombran.
+- **Comparación:** dos datos grandes en mono, «Coinciden 89 %» y «Puntuación MIREX 0,94» (tooltip con la ponderación); debajo, en `text-2`, «10.695 temas comparados · la de tus tags está entre las 3 candidatas de Tonalia en el 97 %» y, en una línea de 12 px, las diferencias Quinta · Relativa · Paralela · Otra (nombre en `text-3`, cifra en mono `text`). Notas en `text-3` para los temas que necesitan reanálisis y los que no cuentan (tonalidad a mano o importada). Sin tonalidades en los tags, solo «Ningún tema tiene todavía…».
+- **Acciones:** «Leer tonalidad de los tags» (secundario) y «Calibrar» (primario; desactivado con «Hacen falta 50 temas comparados (hay 20)» al lado). Con el modelo personal activo, «Volver al modelo por defecto» (ghost, a la derecha) y una línea «Usas tu calibración · coinciden 80 % → 87 % con 380 temas».
+- **Resultado** (recuadro `surface-1`, radio 10): etiqueta «Resultado de la calibración», «Coinciden 80 % → 87 %» en Data grande (antes `text-3`, después `text`), «MIREX 0,86 → 0,90» y la nota de validación cruzada en `text-3`. Si mejora, «Aplicar a la biblioteca» es el único primario (Calibrar pasa a secundario) con «Las tonalidades editadas a mano o importadas no cambian.»; si no, un aviso ámbar sin botón.
+- **Sugerencia en el chip:** con confianza < 50 % y una tonalidad distinta en los tags, el tooltip del chip añade «Tus tags dicen 9A»; el editor de tonalidad (clic en el chip) abre con una fila `surface-2` «Según tus tags: [chip] · Usar» (enlace `primary-ink`), y el detalle repite «Tus tags dicen 9A · Usar» bajo la confianza. Usarla cuenta como edición a mano (lápiz).
+
 ## Datos de ejemplo (§8)
 
 Para maquetas, capturas y la vista previa en el navegador, usar temas **inventados** (nunca artistas reales):

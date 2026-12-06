@@ -14,6 +14,25 @@ al repositorio.
 | GiantSteps-MTG-Key | **entrenamiento** de los perfiles aprendidos y de la red de tonalidad (confianza 2) y del modelo de voz (900 previews, 40 s centrales) | 1 156 |
 | GiantSteps Tempo | test de tempo (anotaciones originales y v2 de Schreiber) | 664 |
 
+## `analysis_version` 3.1 (2026-12-06): evidencia de tonalidad y tonalidad personal
+
+Mismo algoritmo que la 3.0: el análisis guarda además la **evidencia** de la decisión de tonalidad
+(las distribuciones de los perfiles y de la red, del tema entero y de cada ventana de 30 s), para
+poder decidir de nuevo sin decodificar. La decisión es idéntica a la de la 3.0 (comprobado tema a
+tema en 60 temas de GiantSteps Key y con `eval_key --check`).
+
+**Tonalidad personal** (en el equipo del usuario, nunca se distribuye): compara la tonalidad
+analizada con la de los tags de sus archivos y ajusta tres cosas con búsqueda por coordenadas y
+validación cruzada de 5 particiones: el peso de la red (0–1), la mayoría de ventanas que corrige al
+tema entero (0,5–0,8) y un sesgo por relación entre las dos primeras candidatas (quinta, relativa,
+paralela). Solo se aplica si mejora la coincidencia medida fuera de muestra. El modelo distribuido
+no se reentrena con resultados de otros programas.
+
+Primera medida en la biblioteca del autor (15 temas con tonalidad en los comentarios): **12/15
+coinciden**; en los 3 que no, la confianza de Tonalia era < 0,5 y la tonalidad de los tags era su
+primera alternativa. Energía en los mismos temas: error medio ≈ 1 nivel, sin sesgo. Resultados de
+la calibración: pendientes de que el autor añada su colección (cientos de temas).
+
 ## `analysis_version` 3.0 (2026-10-16): cierre de la fase 12
 
 Mismos algoritmos que la 2.10 (tonalidad de la 2.9, voz de la 2.10). El salto a 3.0 marca el fin de
